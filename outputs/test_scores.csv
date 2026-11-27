@@ -1,0 +1,137 @@
+contract_id,award_date,scheme_type,region,award_budget_gbp_m,value_band,procurement_route,design_stage_at_award,ground_risk_rating,utilities_diversions,planned_duration_months,final_cost_gbp_m,cost_growth,overrun,benchmark_risk,rf_risk
+SYN-0137,2021-01-11,Smart motorway,North West,212.0,Over 200m,Framework call-off,Preliminary,Medium,True,35,217.8,0.027358490566037785,0,0.5253947930004268,0.457241324967983
+SYN-0354,2021-01-23,Junction improvement,Yorkshire & Humber,24.1,10m to 50m,Framework call-off,Detailed,Medium,False,33,26.2,0.08713692946058083,0,0.22535211267605632,0.15312241357097742
+SYN-0038,2021-02-01,New link road / bypass,South East,168.1,50m to 200m,Design and build,Preliminary,Medium,False,42,193.8,0.15288518738845935,1,0.36519114688128773,0.2907785818357895
+SYN-0380,2021-02-04,Smart motorway,Midlands,163.6,50m to 200m,Early contractor involvement,Preliminary,Medium,False,41,156.1,-0.04584352078239606,0,0.18406993686255463,0.27022823134759155
+SYN-0207,2021-02-11,Safety scheme,Yorkshire & Humber,1.9,Under 10m,Design and build,Preliminary,Low,False,8,1.8,-0.05263157894736836,0,0.09272300469483569,0.25078983009850786
+SYN-0110,2021-02-26,Safety scheme,East,4.8,Under 10m,Framework call-off,Preliminary,Low,False,8,5.0,0.04166666666666674,0,0.09272300469483569,0.19654500842403752
+SYN-0030,2021-03-11,Widening,South West,92.9,50m to 200m,Early contractor involvement,Outline,Low,True,47,92.4,-0.005382131324004336,0,0.2153755868544601,0.25894183574976903
+SYN-0214,2021-03-20,New link road / bypass,North West,86.3,50m to 200m,Design and build,Detailed,Low,False,35,91.6,0.06141367323290847,0,0.36519114688128773,0.3204047806355464
+SYN-0191,2021-04-12,Safety scheme,East,4.6,Under 10m,Design and build,Preliminary,Medium,False,20,4.7,0.021739130434782705,0,0.09272300469483569,0.06598045031818278
+SYN-0080,2021-04-16,Safety scheme,Yorkshire & Humber,14.4,10m to 50m,Early contractor involvement,Outline,Medium,False,24,17.0,0.18055555555555558,1,0.17984832069339113,0.21243298061067123
+SYN-0112,2021-04-24,Renewal,North East,3.2,Under 10m,Design and build,Preliminary,High,False,13,4.2,0.3125,1,0.1451316595223515,0.16434449526113878
+SYN-0221,2021-05-01,Safety scheme,Midlands,6.2,Under 10m,Early contractor involvement,Detailed,Medium,False,13,6.1,-0.016129032258064613,0,0.09272300469483569,0.055525057003568114
+SYN-0121,2021-05-09,Widening,North East,76.5,50m to 200m,Design and build,Detailed,Low,False,40,104.9,0.3712418300653595,1,0.2153755868544601,0.17386649630655854
+SYN-0108,2021-05-18,Renewal,East,10.0,10m to 50m,Framework call-off,Detailed,Low,False,21,10.5,0.050000000000000044,0,0.19806338028169013,0.12235735786939378
+SYN-0296,2021-05-28,New link road / bypass,Yorkshire & Humber,205.4,Over 200m,Design and build,Outline,High,False,36,250.1,0.21762414800389474,1,0.4076682316118936,0.5774984143231243
+SYN-0128,2021-06-04,Smart motorway,North East,218.7,Over 200m,Design and build,Preliminary,Medium,False,44,265.5,0.21399176954732524,1,0.5253947930004268,0.39491154158302333
+SYN-0173,2021-06-04,Junction improvement,Midlands,49.3,10m to 50m,Design and build,Outline,Low,False,34,53.4,0.08316430020283971,0,0.22535211267605632,0.358674314004735
+SYN-0228,2021-06-15,Renewal,Yorkshire & Humber,19.1,10m to 50m,Design and build,Preliminary,Low,False,27,19.5,0.020942408376963373,0,0.19806338028169013,0.20911389116549464
+SYN-0367,2021-06-21,Safety scheme,South East,6.4,Under 10m,Early contractor involvement,Preliminary,Medium,True,19,6.5,0.015625,0,0.09272300469483569,0.053256845295023614
+SYN-0251,2021-07-09,Widening,Yorkshire & Humber,473.6,Over 200m,Framework call-off,Detailed,Low,False,43,436.6,-0.078125,0,0.23380281690140844,0.3775511294256293
+SYN-0225,2021-07-20,Junction improvement,South West,36.5,10m to 50m,Early contractor involvement,Preliminary,Medium,False,34,34.2,-0.06301369863013695,0,0.22535211267605632,0.24865850797123076
+SYN-0401,2021-08-06,Smart motorway,East,208.7,Over 200m,Design and build,Outline,Medium,False,37,327.3,0.5682798275035938,1,0.5253947930004268,0.5233123096988401
+SYN-0061,2021-08-07,Smart motorway,Midlands,678.1,Over 200m,Design and build,Detailed,Medium,False,39,688.7,0.0156319126972424,0,0.5253947930004268,0.39504315155783987
+SYN-0001,2021-08-31,Junction improvement,South East,13.4,10m to 50m,Early contractor involvement,Preliminary,Low,False,24,12.6,-0.059701492537313494,0,0.22535211267605632,0.20416974591854167
+SYN-0043,2021-10-04,Safety scheme,North West,2.6,Under 10m,Early contractor involvement,Detailed,Low,False,19,2.7,0.03846153846153855,0,0.09272300469483569,0.08472263619853541
+SYN-0075,2021-10-15,Smart motorway,North East,326.5,Over 200m,Design and build,Detailed,Medium,False,39,311.3,-0.04655436447166916,0,0.5253947930004268,0.36409696425653176
+SYN-0282,2021-10-15,Smart motorway,South East,182.2,50m to 200m,Framework call-off,Preliminary,Low,False,33,196.3,0.07738748627881464,0,0.18406993686255463,0.2631311076380854
+SYN-0012,2021-11-08,Safety scheme,Midlands,9.3,Under 10m,Framework call-off,Outline,High,False,11,13.0,0.39784946236559127,1,0.09272300469483569,0.17712173902928913
+SYN-0337,2021-11-15,Renewal,Midlands,39.2,10m to 50m,Framework call-off,Detailed,Low,True,31,38.0,-0.030612244897959218,0,0.19806338028169013,0.2041516984103915
+SYN-0148,2021-11-18,Renewal,North East,20.1,10m to 50m,Framework call-off,Detailed,Low,False,32,22.0,0.0945273631840795,0,0.19806338028169013,0.17104740567889304
+SYN-0165,2021-11-19,Smart motorway,East,382.1,Over 200m,Framework call-off,Outline,Medium,False,47,389.5,0.019366657942946786,0,0.5253947930004268,0.6013986882465775
+SYN-0363,2021-11-21,Junction improvement,Midlands,77.2,50m to 200m,Design and build,Outline,Low,False,31,75.2,-0.025906735751295318,0,0.1486697965571205,0.2955709355268475
+SYN-0105,2021-11-29,Smart motorway,Yorkshire & Humber,527.7,Over 200m,Early contractor involvement,Preliminary,Medium,True,37,601.8,0.14042069357589515,1,0.5253947930004268,0.6416803950348566
+SYN-0037,2021-12-06,Renewal,Midlands,6.5,Under 10m,Framework call-off,Preliminary,Low,False,16,6.6,0.01538461538461533,0,0.1451316595223515,0.08600797442865775
+SYN-0179,2021-12-06,New link road / bypass,North East,48.7,10m to 50m,Design and build,Detailed,High,False,30,53.5,0.09856262833675555,0,0.48527528809218945,0.3153326378584271
+SYN-0371,2021-12-07,Widening,North West,216.3,Over 200m,Design and build,Outline,Low,False,44,207.8,-0.03929727230698099,0,0.23380281690140844,0.4840092383788688
+SYN-0391,2021-12-25,Safety scheme,South West,2.7,Under 10m,Framework call-off,Detailed,Medium,False,14,2.8,0.03703703703703698,0,0.09272300469483569,0.06461324690481493
+SYN-0188,2021-12-26,Junction improvement,South East,60.7,50m to 200m,Framework call-off,Preliminary,High,True,34,73.8,0.21581548599670497,1,0.1486697965571205,0.37882419512748977
+SYN-0291,2021-12-26,Widening,Midlands,87.3,50m to 200m,Framework call-off,Detailed,Low,False,35,82.4,-0.056128293241695215,0,0.2153755868544601,0.20534723961699228
+SYN-0324,2021-12-26,New link road / bypass,South West,264.0,Over 200m,Early contractor involvement,Detailed,High,False,50,303.8,0.15075757575757587,1,0.4076682316118936,0.31796843231737915
+SYN-0153,2021-12-31,Smart motorway,South East,762.2,Over 200m,Early contractor involvement,Detailed,Low,True,61,831.0,0.09026502230385725,0,0.5253947930004268,0.38641069811235057
+SYN-0160,2022-01-08,Junction improvement,North East,10.4,10m to 50m,Framework call-off,Preliminary,Medium,False,24,9.9,-0.04807692307692313,0,0.22535211267605632,0.18367739046355264
+SYN-0035,2022-01-17,Widening,South West,75.3,50m to 200m,Design and build,Preliminary,Medium,True,38,71.1,-0.055776892430278946,0,0.2153755868544601,0.18974199826322535
+SYN-0200,2022-01-21,Junction improvement,North West,16.5,10m to 50m,Early contractor involvement,Outline,Medium,False,18,24.8,0.5030303030303032,1,0.22535211267605632,0.23905324943675357
+SYN-0253,2022-01-23,New link road / bypass,North East,37.7,10m to 50m,Design and build,Preliminary,Low,False,39,37.5,-0.0053050397877985045,0,0.48527528809218945,0.4185642695797044
+SYN-0377,2022-01-24,Widening,North East,39.0,10m to 50m,Framework call-off,Detailed,High,False,32,37.9,-0.028205128205128216,0,0.43380281690140843,0.2911254354901334
+SYN-0297,2022-02-23,Safety scheme,Midlands,2.0,Under 10m,Framework call-off,Preliminary,Medium,False,18,2.1,0.050000000000000044,0,0.09272300469483569,0.0962398580127048
+SYN-0362,2022-02-24,Safety scheme,Midlands,2.5,Under 10m,Framework call-off,Outline,High,False,9,2.3,-0.08000000000000007,0,0.09272300469483569,0.345978987497185
+SYN-0309,2022-03-06,Junction improvement,North West,15.2,10m to 50m,Framework call-off,Preliminary,Low,False,31,14.4,-0.05263157894736836,0,0.22535211267605632,0.21811429575178903
+SYN-0364,2022-03-10,Widening,Midlands,31.9,10m to 50m,Framework call-off,Preliminary,Medium,False,27,34.6,0.08463949843260199,0,0.43380281690140843,0.26023612563105786
+SYN-0231,2022-03-11,Widening,North East,72.3,50m to 200m,Design and build,Preliminary,Medium,True,27,68.9,-0.04702627939142445,0,0.2153755868544601,0.15800003223625222
+SYN-0182,2022-03-21,Junction improvement,South West,36.7,10m to 50m,Framework call-off,Preliminary,High,True,20,38.7,0.054495912806539426,0,0.22535211267605632,0.3283374567541911
+SYN-0222,2022-04-23,Junction improvement,Midlands,31.4,10m to 50m,Framework call-off,Preliminary,Low,False,27,36.5,0.16242038216560517,1,0.22535211267605632,0.2071185172354661
+SYN-0398,2022-04-28,Widening,North East,78.3,50m to 200m,Design and build,Preliminary,Medium,False,38,87.5,0.11749680715197952,1,0.2153755868544601,0.1543558528912058
+SYN-0408,2022-05-16,Renewal,South West,6.4,Under 10m,Framework call-off,Outline,Medium,False,21,6.6,0.031249999999999778,0,0.1451316595223515,0.11645806837784933
+SYN-0247,2022-06-08,Safety scheme,South West,4.4,Under 10m,Framework call-off,Outline,High,True,15,6.6,0.4999999999999998,1,0.09272300469483569,0.13667970863452528
+SYN-0293,2022-06-10,Smart motorway,South East,93.7,50m to 200m,Design and build,Detailed,High,False,35,135.2,0.44290288153681945,1,0.18406993686255463,0.265468699432501
+SYN-0289,2022-06-17,Smart motorway,South East,107.7,50m to 200m,Early contractor involvement,Detailed,High,False,39,111.7,0.03714020427112352,0,0.18406993686255463,0.2834287730362218
+SYN-0104,2022-06-25,Safety scheme,North East,2.1,Under 10m,Early contractor involvement,Preliminary,Low,True,11,2.2,0.04761904761904767,0,0.09272300469483569,0.14168027603231712
+SYN-0149,2022-07-08,Smart motorway,South East,76.3,50m to 200m,Framework call-off,Detailed,Medium,False,35,79.9,0.04718217562254279,0,0.18406993686255463,0.15348635316715306
+SYN-0244,2022-07-11,New link road / bypass,North West,106.5,50m to 200m,Framework call-off,Preliminary,Low,True,17,128.6,0.2075117370892019,1,0.36519114688128773,0.296021574917937
+SYN-0058,2022-07-12,Junction improvement,Yorkshire & Humber,58.0,50m to 200m,Framework call-off,Detailed,Medium,False,30,90.2,0.5551724137931036,1,0.1486697965571205,0.12653992807029074
+SYN-0329,2022-07-13,Smart motorway,Yorkshire & Humber,221.5,Over 200m,Design and build,Preliminary,Low,True,52,335.6,0.5151241534988715,1,0.5253947930004268,0.46540253432399903
+SYN-0046,2022-07-27,Renewal,East,13.5,10m to 50m,Early contractor involvement,Outline,Low,True,23,14.0,0.03703703703703698,0,0.19806338028169013,0.23960716618632968
+SYN-0047,2022-08-18,Junction improvement,North West,17.5,10m to 50m,Design and build,Outline,Low,False,35,16.3,-0.0685714285714285,0,0.22535211267605632,0.3214061963438502
+SYN-0272,2022-09-04,New link road / bypass,South East,193.8,50m to 200m,Early contractor involvement,Preliminary,Low,True,34,253.8,0.30959752321981426,1,0.36519114688128773,0.4156677922891859
+SYN-0178,2022-09-17,Smart motorway,Yorkshire & Humber,403.4,Over 200m,Design and build,Detailed,Low,False,41,384.8,-0.04610808130887445,0,0.5253947930004268,0.43880912995505456
+SYN-0234,2022-09-23,Widening,North East,110.0,50m to 200m,Design and build,Outline,Low,False,48,103.1,-0.06272727272727274,0,0.2153755868544601,0.2495111843136865
+SYN-0271,2022-09-23,Safety scheme,North East,5.3,Under 10m,Early contractor involvement,Outline,Low,True,16,5.0,-0.05660377358490565,0,0.09272300469483569,0.14918113476965136
+SYN-0383,2022-09-24,New link road / bypass,East,215.3,Over 200m,Framework call-off,Preliminary,Low,True,44,283.0,0.3144449605202042,1,0.4076682316118936,0.5484469935591298
+SYN-0285,2022-09-30,Junction improvement,East,15.2,10m to 50m,Design and build,Detailed,Low,False,23,15.0,-0.013157894736842035,0,0.22535211267605632,0.13779982002750926
+SYN-0123,2022-10-01,Junction improvement,North East,14.6,10m to 50m,Design and build,Detailed,Low,False,32,15.4,0.0547945205479452,0,0.22535211267605632,0.18391729595450232
+SYN-0275,2022-10-02,New link road / bypass,East,342.3,Over 200m,Early contractor involvement,Detailed,High,True,49,340.9,-0.004089979550102374,0,0.4076682316118936,0.4421970832548744
+SYN-0288,2022-10-02,Widening,Yorkshire & Humber,78.8,50m to 200m,Design and build,Outline,Low,False,32,115.4,0.46446700507614236,1,0.2153755868544601,0.2587558048710372
+SYN-0084,2022-10-06,Widening,North West,131.9,50m to 200m,Framework call-off,Outline,Low,False,47,128.9,-0.022744503411675554,0,0.2153755868544601,0.2518834852621576
+SYN-0150,2022-10-09,New link road / bypass,Yorkshire & Humber,115.7,50m to 200m,Framework call-off,Preliminary,Low,True,38,181.2,0.5661192739844423,1,0.36519114688128773,0.34087495652200267
+SYN-0202,2022-11-18,Smart motorway,Midlands,105.6,50m to 200m,Framework call-off,Preliminary,Low,True,40,154.0,0.4583333333333335,1,0.18406993686255463,0.28203026273052145
+SYN-0066,2022-12-05,Safety scheme,South West,4.4,Under 10m,Design and build,Detailed,Medium,False,25,4.7,0.06818181818181812,0,0.09272300469483569,0.0551324744517939
+SYN-0113,2022-12-06,Safety scheme,South East,10.8,10m to 50m,Framework call-off,Detailed,High,True,28,11.2,0.03703703703703698,0,0.17984832069339113,0.20959094112738752
+SYN-0177,2022-12-13,Junction improvement,East,22.1,10m to 50m,Design and build,Detailed,Medium,True,30,22.3,0.009049773755656076,0,0.22535211267605632,0.148717704146421
+SYN-0386,2022-12-16,Smart motorway,North West,261.7,Over 200m,Design and build,Outline,Medium,False,49,335.1,0.28047382499044726,1,0.5253947930004268,0.5098177988478022
+SYN-0100,2022-12-23,New link road / bypass,East,96.4,50m to 200m,Early contractor involvement,Detailed,Low,False,43,91.5,-0.05082987551867224,0,0.36519114688128773,0.256685399548558
+SYN-0400,2022-12-23,Smart motorway,Midlands,188.3,50m to 200m,Framework call-off,Preliminary,Low,False,35,201.7,0.07116303770578858,0,0.18406993686255463,0.29293437312458814
+SYN-0264,2022-12-31,Smart motorway,Midlands,211.0,Over 200m,Framework call-off,Outline,Low,True,32,257.6,0.22085308056872055,1,0.5253947930004268,0.622574385278273
+SYN-0183,2023-01-23,Safety scheme,North West,2.8,Under 10m,Design and build,Detailed,Low,True,17,2.9,0.03571428571428581,0,0.09272300469483569,0.0625530633982669
+SYN-0248,2023-02-08,New link road / bypass,South West,141.1,50m to 200m,Framework call-off,Detailed,Low,False,38,147.2,0.04323175053153783,0,0.36519114688128773,0.3064581302306097
+SYN-0085,2023-02-12,Junction improvement,South West,56.2,50m to 200m,Framework call-off,Outline,Medium,True,32,51.7,-0.08007117437722422,0,0.1486697965571205,0.20500162650205614
+SYN-0201,2023-02-26,Smart motorway,North East,219.8,Over 200m,Framework call-off,Detailed,Medium,True,45,230.9,0.05050045495905375,0,0.5253947930004268,0.3449488693868436
+SYN-0129,2023-03-04,Smart motorway,Midlands,249.0,Over 200m,Framework call-off,Detailed,Medium,False,39,302.6,0.21526104417670688,1,0.5253947930004268,0.389306345731159
+SYN-0157,2023-03-14,New link road / bypass,South East,98.1,50m to 200m,Framework call-off,Detailed,Medium,False,44,105.4,0.07441386340468914,0,0.36519114688128773,0.20464076085680713
+SYN-0240,2023-03-16,New link road / bypass,Yorkshire & Humber,73.3,50m to 200m,Design and build,Outline,Low,False,33,91.9,0.25375170532060043,1,0.36519114688128773,0.32888368441608856
+SYN-0243,2023-03-21,Smart motorway,South East,48.0,10m to 50m,Framework call-off,Preliminary,Low,False,36,71.3,0.4854166666666666,1,0.38967136150234744,0.30904288247881895
+SYN-0360,2023-04-04,Smart motorway,South West,162.6,50m to 200m,Framework call-off,Outline,Medium,True,39,228.0,0.4022140221402215,1,0.18406993686255463,0.264421645672555
+SYN-0314,2023-05-31,Safety scheme,Midlands,10.3,10m to 50m,Design and build,Preliminary,Medium,True,27,15.6,0.5145631067961163,1,0.17984832069339113,0.1546545309247656
+SYN-0103,2023-06-14,Junction improvement,South East,42.6,10m to 50m,Design and build,Preliminary,Medium,False,32,45.5,0.068075117370892,0,0.22535211267605632,0.2362730794120787
+SYN-0081,2023-06-23,Junction improvement,East,27.5,10m to 50m,Framework call-off,Outline,Low,False,34,28.2,0.025454545454545396,0,0.22535211267605632,0.254643275817528
+SYN-0156,2023-07-06,New link road / bypass,Yorkshire & Humber,274.3,Over 200m,Framework call-off,Preliminary,Low,False,43,275.5,0.0043747721472839896,0,0.4076682316118936,0.5461502541122745
+SYN-0256,2023-07-06,Smart motorway,East,146.7,50m to 200m,Early contractor involvement,Preliminary,Medium,False,37,139.2,-0.05112474437627812,0,0.18406993686255463,0.17317778896282973
+SYN-0233,2023-07-09,Safety scheme,Yorkshire & Humber,12.7,10m to 50m,Framework call-off,Detailed,High,True,18,12.6,-0.007874015748031482,0,0.17984832069339113,0.1681495084340667
+SYN-0278,2023-07-09,Renewal,South East,28.0,10m to 50m,Design and build,Detailed,High,False,32,28.0,0.0,0,0.19806338028169013,0.20645816080583101
+SYN-0004,2023-07-10,Junction improvement,South East,32.4,10m to 50m,Early contractor involvement,Preliminary,Low,False,35,43.5,0.34259259259259256,1,0.22535211267605632,0.2715960870464243
+SYN-0067,2023-07-20,Widening,North West,142.2,50m to 200m,Framework call-off,Preliminary,Low,True,39,150.6,0.05907172995780585,0,0.2153755868544601,0.25061062216253716
+SYN-0308,2023-07-20,Smart motorway,East,207.9,Over 200m,Design and build,Preliminary,Low,True,40,199.6,-0.03992303992304003,0,0.5253947930004268,0.49238836128776514
+SYN-0209,2023-07-29,New link road / bypass,Yorkshire & Humber,148.2,50m to 200m,Design and build,Detailed,Low,True,33,169.7,0.14507422402159253,1,0.36519114688128773,0.3662295034975056
+SYN-0279,2023-07-30,Renewal,North East,14.3,10m to 50m,Design and build,Outline,Low,False,23,13.8,-0.034965034965035,0,0.19806338028169013,0.23871611588167857
+SYN-0184,2023-08-04,Smart motorway,Midlands,49.6,10m to 50m,Design and build,Preliminary,Medium,True,30,48.8,-0.016129032258064613,0,0.38967136150234744,0.3468057815093579
+SYN-0205,2023-08-11,Smart motorway,North East,185.0,50m to 200m,Early contractor involvement,Detailed,Low,False,36,202.5,0.09459459459459452,0,0.18406993686255463,0.21081841969668366
+SYN-0144,2023-08-20,New link road / bypass,North East,166.9,50m to 200m,Framework call-off,Outline,Low,True,43,251.4,0.5062911923307369,1,0.36519114688128773,0.43333271227773135
+SYN-0416,2023-08-22,Safety scheme,Yorkshire & Humber,4.5,Under 10m,Framework call-off,Preliminary,Low,False,20,4.3,-0.04444444444444451,0,0.09272300469483569,0.09006627542500742
+SYN-0365,2023-08-23,Widening,Yorkshire & Humber,147.6,50m to 200m,Framework call-off,Detailed,High,False,42,153.8,0.042005420054200604,0,0.2153755868544601,0.31954170359838924
+SYN-0370,2023-08-24,New link road / bypass,North East,271.8,Over 200m,Early contractor involvement,Preliminary,Low,True,32,395.6,0.45548197203826346,1,0.4076682316118936,0.5848689892788181
+SYN-0397,2023-08-27,Widening,East,59.2,50m to 200m,Design and build,Detailed,High,True,27,56.8,-0.04054054054054068,0,0.2153755868544601,0.2871742159415382
+SYN-0312,2023-09-04,Junction improvement,Midlands,49.6,10m to 50m,Early contractor involvement,Preliminary,Medium,False,31,48.1,-0.030241935483870996,0,0.22535211267605632,0.290700544293957
+SYN-0142,2023-09-05,Smart motorway,Yorkshire & Humber,419.1,Over 200m,Framework call-off,Outline,Medium,False,46,644.8,0.5385349558577903,1,0.5253947930004268,0.6158808389326597
+SYN-0021,2023-09-13,Junction improvement,North East,11.0,10m to 50m,Framework call-off,Detailed,Low,True,31,10.5,-0.045454545454545414,0,0.22535211267605632,0.1766376233252133
+SYN-0101,2023-09-28,Junction improvement,Yorkshire & Humber,26.9,10m to 50m,Design and build,Preliminary,Medium,False,30,25.4,-0.055762081784386575,0,0.22535211267605632,0.2053942374879828
+SYN-0273,2023-10-09,Renewal,South East,16.0,10m to 50m,Framework call-off,Preliminary,Medium,False,22,22.6,0.4125000000000001,1,0.19806338028169013,0.14665156955006303
+SYN-0420,2023-10-21,Safety scheme,South East,2.4,Under 10m,Framework call-off,Preliminary,Low,False,13,2.5,0.04166666666666674,0,0.09272300469483569,0.09151911811335695
+SYN-0235,2023-11-12,Safety scheme,Midlands,2.1,Under 10m,Early contractor involvement,Outline,Low,False,18,2.0,-0.04761904761904767,0,0.09272300469483569,0.2006208894812819
+SYN-0387,2023-11-23,New link road / bypass,North East,335.8,Over 200m,Framework call-off,Outline,Medium,True,47,334.5,-0.0038713519952352504,0,0.4076682316118936,0.6567279750346673
+SYN-0407,2023-11-26,Junction improvement,East,18.6,10m to 50m,Framework call-off,Detailed,High,False,16,17.2,-0.07526881720430123,0,0.22535211267605632,0.19031970533722
+SYN-0134,2023-12-12,New link road / bypass,Yorkshire & Humber,35.5,10m to 50m,Framework call-off,Preliminary,Low,True,33,54.5,0.5352112676056338,1,0.48527528809218945,0.38266367338671053
+SYN-0073,2023-12-24,Renewal,South West,11.9,10m to 50m,Design and build,Preliminary,High,True,13,12.1,0.01680672268907557,0,0.19806338028169013,0.2976226413171598
+SYN-0040,2024-01-03,Widening,North East,82.1,50m to 200m,Early contractor involvement,Preliminary,Low,False,30,87.1,0.06090133982947621,0,0.2153755868544601,0.21315333882520057
+SYN-0194,2024-01-28,Junction improvement,North East,17.8,10m to 50m,Design and build,Preliminary,Medium,False,26,27.7,0.5561797752808988,1,0.22535211267605632,0.19067063237637527
+SYN-0252,2024-02-17,Smart motorway,North East,111.8,50m to 200m,Framework call-off,Outline,Medium,False,40,120.8,0.0805008944543828,0,0.18406993686255463,0.2267052250364702
+SYN-0341,2024-02-18,Junction improvement,North East,42.0,10m to 50m,Framework call-off,Preliminary,Low,False,21,42.9,0.021428571428571352,0,0.22535211267605632,0.1943361815859447
+SYN-0241,2024-02-21,Widening,South West,55.5,50m to 200m,Design and build,Preliminary,Low,True,22,61.7,0.11171171171171168,1,0.2153755868544601,0.1903995315623154
+SYN-0024,2024-02-26,Renewal,Yorkshire & Humber,9.0,Under 10m,Design and build,Preliminary,High,True,17,12.4,0.37777777777777777,1,0.1451316595223515,0.16101972594268157
+SYN-0145,2024-03-03,New link road / bypass,Yorkshire & Humber,185.4,50m to 200m,Design and build,Detailed,Medium,False,41,254.4,0.3721682847896439,1,0.36519114688128773,0.21844431574270343
+SYN-0078,2024-03-15,Safety scheme,Yorkshire & Humber,3.5,Under 10m,Framework call-off,Preliminary,Low,True,10,4.8,0.37142857142857144,1,0.09272300469483569,0.0816467663085927
+SYN-0378,2024-04-28,Junction improvement,North East,25.2,10m to 50m,Early contractor involvement,Outline,Low,True,22,26.2,0.039682539682539764,0,0.22535211267605632,0.2582151357180194
+SYN-0283,2024-04-29,Widening,Midlands,185.7,50m to 200m,Framework call-off,Preliminary,High,False,42,280.0,0.5078082929456114,1,0.2153755868544601,0.41411617633062936
+SYN-0334,2024-05-17,Widening,North West,103.6,50m to 200m,Design and build,Detailed,Low,True,31,143.1,0.38127413127413123,1,0.2153755868544601,0.212334311611468
+SYN-0062,2024-06-19,Junction improvement,South West,24.0,10m to 50m,Design and build,Outline,Low,True,26,24.0,0.0,0,0.22535211267605632,0.2822584872141514
+SYN-0117,2024-06-21,New link road / bypass,East,81.0,50m to 200m,Framework call-off,Preliminary,Medium,False,43,95.4,0.1777777777777778,1,0.36519114688128773,0.21295242816311363

@@ -1,0 +1,7 @@
+# Streamlit settings. "minimal" hides the developer menu (Deploy, Rerun...)
+# so participants on a phone see only the task.
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#1f6feb"

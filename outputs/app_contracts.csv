@@ -1,0 +1,11 @@
+label,contract_id,award_date,scheme_type,region,award_budget_gbp_m,value_band,procurement_route,design_stage_at_award,ground_risk_rating,utilities_diversions,planned_duration_months,final_cost_gbp_m,cost_growth,overrun,benchmark_risk,rf_risk
+Contract A,SYN-0221,2021-05-01,Safety scheme,Midlands,6.2,Under 10m,Early contractor involvement,Detailed,Medium,False,13,6.1,-0.016129032258064613,0,0.09272300469483569,0.055525057003568114
+Contract B,SYN-0371,2021-12-07,Widening,North West,216.3,Over 200m,Design and build,Outline,Low,False,44,207.8,-0.03929727230698099,0,0.23380281690140844,0.4840092383788688
+Contract C,SYN-0308,2023-07-20,Smart motorway,East,207.9,Over 200m,Design and build,Preliminary,Low,True,40,199.6,-0.03992303992304003,0,0.5253947930004268,0.49238836128776514
+Contract D,SYN-0362,2022-02-24,Safety scheme,Midlands,2.5,Under 10m,Framework call-off,Outline,High,False,9,2.3,-0.08000000000000007,0,0.09272300469483569,0.345978987497185
+Contract E,SYN-0201,2023-02-26,Smart motorway,North East,219.8,Over 200m,Framework call-off,Detailed,Medium,True,45,230.9,0.05050045495905375,0,0.5253947930004268,0.3449488693868436
+Contract F,SYN-0387,2023-11-23,New link road / bypass,North East,335.8,Over 200m,Framework call-off,Outline,Medium,True,47,334.5,-0.0038713519952352504,0,0.4076682316118936,0.6567279750346673
+Contract G,SYN-0149,2022-07-08,Smart motorway,South East,76.3,50m to 200m,Framework call-off,Detailed,Medium,False,35,79.9,0.04718217562254279,0,0.18406993686255463,0.15348635316715306
+Contract H,SYN-0283,2024-04-29,Widening,Midlands,185.7,50m to 200m,Framework call-off,Preliminary,High,False,42,280.0,0.5078082929456114,1,0.2153755868544601,0.41411617633062936
+Contract I,SYN-0188,2021-12-26,Junction improvement,South East,60.7,50m to 200m,Framework call-off,Preliminary,High,True,34,73.8,0.21581548599670497,1,0.1486697965571205,0.37882419512748977
+Contract J,SYN-0244,2022-07-11,New link road / bypass,North West,106.5,50m to 200m,Framework call-off,Preliminary,Low,True,17,128.6,0.2075117370892019,1,0.36519114688128773,0.296021574917937
