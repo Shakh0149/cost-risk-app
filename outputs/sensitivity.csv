@@ -1,0 +1,22 @@
+scenario,approach,n_train,n_test,test_overruns,auc,caught,missed,false_alerts,actual_false_alert_rate
+Main analysis,Historical benchmark,284,136,46,0.613,14,32,16,0.178
+Main analysis,Random forest,284,136,46,0.63,19,27,18,0.2
+Main analysis,Logistic regression,284,136,46,0.682,17,29,18,0.2
+Overrun = more than 5% over budget,Historical benchmark,284,136,67,0.668,28,39,13,0.188
+Overrun = more than 5% over budget,Random forest,284,136,67,0.647,24,43,13,0.188
+Overrun = more than 5% over budget,Logistic regression,284,136,67,0.615,24,43,13,0.188
+Overrun = more than 20% over budget,Historical benchmark,284,136,37,0.592,8,29,12,0.121
+Overrun = more than 20% over budget,Random forest,284,136,37,0.667,16,21,19,0.192
+Overrun = more than 20% over budget,Logistic regression,284,136,37,0.683,20,17,19,0.192
+Split one year earlier,Historical benchmark,256,164,53,0.651,11,42,14,0.126
+Split one year earlier,Random forest,256,164,53,0.673,25,28,22,0.198
+Split one year earlier,Logistic regression,256,164,53,0.695,23,30,22,0.198
+Split one year later,Historical benchmark,325,95,35,0.654,9,26,10,0.167
+Split one year later,Random forest,325,95,35,0.643,15,20,12,0.2
+Split one year later,Logistic regression,325,95,35,0.671,13,22,12,0.2
+Benchmark grouped by scheme type only,Historical benchmark,284,136,46,0.666,14,32,9,0.1
+Benchmark grouped by scheme type only,Random forest,284,136,46,0.63,19,27,18,0.2
+Benchmark grouped by scheme type only,Logistic regression,284,136,46,0.682,17,29,18,0.2
+Matched false-alert rate 10%,Historical benchmark,284,136,46,0.613,8,38,8,0.089
+Matched false-alert rate 10%,Random forest,284,136,46,0.63,12,34,9,0.1
+Matched false-alert rate 10%,Logistic regression,284,136,46,0.682,14,32,9,0.1

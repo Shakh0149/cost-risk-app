@@ -47,6 +47,7 @@ TEST_SCORES_CSV = "outputs/test_scores.csv"       # every test contract + both r
 APP_CONTRACTS_CSV = "outputs/app_contracts.csv"   # the 10 shown in the app
 EVALUATION_JSON = "outputs/evaluation.json"       # RQ1/RQ2 results
 CALIBRATION_CSV = "outputs/calibration.csv"       # predicted vs actual overrun rate
+SENSITIVITY_CSV = "outputs/sensitivity.csv"       # results under other settings
 DATA_CHECK_MD = "outputs/data_check.md"           # report from check_data.py
 DECISIONS_LOG_CSV = "logs/participant_decisions.csv"
 

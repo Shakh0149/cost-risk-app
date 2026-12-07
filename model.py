@@ -23,7 +23,8 @@ from scipy.stats import binomtest
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 import config
 
@@ -63,7 +64,10 @@ def fit_benchmark(train):
     prior_weight = 5
     g = train.groupby(config.BENCHMARK_GROUP)["overrun"].agg(["sum", "count"])
     g["rate"] = (g["sum"] + prior_weight * overall) / (g["count"] + prior_weight)
-    return g["rate"].to_dict(), overall
+    rates = g["rate"].to_dict()
+    # Always key groups by tuples, even when grouping by a single field.
+    rates = {k if isinstance(k, tuple) else (k,): v for k, v in rates.items()}
+    return rates, overall
 
 
 def predict_benchmark(df, rates, overall):
@@ -94,7 +98,7 @@ def fit_random_forest(train):
         "rf__min_samples_leaf": [1, 5, 10],
         "rf__max_features": ["sqrt", 0.5],
     }
-    search = GridSearchCV(pipe, grid, scoring="roc_auc",
+    search = GridSearchCV(pipe, grid, scoring="roc_auc", n_jobs=-1,
                           cv=StratifiedKFold(5, shuffle=True, random_state=config.RANDOM_SEED))
     search.fit(train[CATEGORICAL + NUMERIC], train["overrun"])
     return search
@@ -127,6 +131,18 @@ def threshold_for_far(scores, y, target_far):
         if confusion_at(scores, y, t)["false_alert_rate"] <= target_far:
             best = min(best, t)
     return best
+
+
+def fit_logistic(train):
+    """A simpler statistical model, used only as a sensitivity check: does the
+    forest beat an ordinary logistic regression on the same award-stage
+    fields? If not, the forest's flexibility is not adding much."""
+    prep = ColumnTransformer([
+        ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
+        ("num", StandardScaler(), NUMERIC),   # put numbers on a similar scale
+    ])
+    pipe = Pipeline([("prep", prep), ("lr", LogisticRegression(max_iter=2000))])
+    return pipe.fit(train[CATEGORICAL + NUMERIC], train["overrun"])
 
 
 # --------------------------------------------- 6. How sure are we? (uncertainty)
