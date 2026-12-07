@@ -244,10 +244,124 @@ APP_CSS = f"""<style>
 </style>"""
 
 
+FUTURE_CSS = f"""<style>
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap");
+:root {{ --neon-v: {VIOLET}; --neon-c: {CYAN}; --hud: 'JetBrains Mono', monospace; --sci: 'Orbitron', 'Space Grotesk', sans-serif; }}
+/* ---- living background: synthwave grid + drifting particles + scanlines ---- */
+.stApp {{ background: radial-gradient(1200px 600px at 50% -10%, #1b1060 0%, transparent 60%), #03050f !important; }}
+[data-testid="stAppViewContainer"] {{ background: transparent !important; position: relative; z-index: 1; }}
+.stApp::before {{ content:""; position: fixed; left: -50%; right: -50%; bottom: -10vh; height: 62vh; z-index: 0; pointer-events:none;
+  background-image: linear-gradient(rgba(34,211,238,.55) 1px, transparent 1px), linear-gradient(90deg, rgba(124,92,255,.55) 1px, transparent 1px);
+  background-size: 44px 44px; transform: perspective(320px) rotateX(62deg); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
+  animation: rs-grid 2.8s linear infinite; opacity: .35; }}
+@keyframes rs-grid {{ to {{ background-position: 0 44px, 0 0; }} }}
+.stApp::after {{ content:""; position: fixed; inset: 0; z-index: 0; pointer-events:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%, rgba(34,211,238,.9), transparent 60%),
+    radial-gradient(1.4px 1.4px at 78% 14%, rgba(185,168,255,.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 64% 48%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.8px 1.8px at 28% 66%, rgba(34,211,238,.8), transparent 60%),
+    radial-gradient(1.3px 1.3px at 88% 72%, rgba(124,92,255,.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 44% 9%, rgba(255,255,255,.6), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+  animation: rs-drift 18s ease-in-out infinite alternate; }}
+@keyframes rs-drift {{ to {{ transform: translateY(-24px) translateX(10px); }} }}
+/* ---- type: sci-fi display + HUD mono ---- */
+h1, h2, h3, .rs-h1, .rs-title, .rs-cl, .rs-brand, .rs-stat b, .rs-tile .n, .rs-ring b, [data-testid="stMetricValue"] {{
+  font-family: var(--sci) !important; letter-spacing: .02em !important; }}
+.rs-h1 {{ font-weight: 800 !important; font-size: clamp(1.7rem, 6.4vw, 2.6rem) !important; line-height: 1.12 !important;
+  text-shadow: 0 0 24px rgba(124,92,255,.55); }}
+.rs-title {{ font-size: 1.35rem !important; text-transform: uppercase; text-shadow: 0 0 18px rgba(34,211,238,.45); }}
+.rs-tag, .rs-kicker, .rs-subt, .rs-note, .rs-step, .rs-steplab, .rs-todo .st, .rs-badge, .rs-rate, .rs-tile .l, .rs-chip, .rs-pill, .rs-thr span {{
+  font-family: var(--hud) !important; }}
+.rs-subt, .rs-note {{ letter-spacing: .01em; font-size: .76rem !important; line-height: 1.5; }}
+.rs-tile .l {{ font-size: .64rem !important; white-space: nowrap; }}
+.rs-gname {{ font-size: .74rem !important; }}
+.rs-rate {{ font-size: .66rem !important; }}
+/* ---- glass + neon edges ---- */
+.rs-hero, .rs-mini, .rs-ring, .rs-prof, .rs-done, .rs-out, .rs-keyc, .rs-todo, .rs-stat, .rs-g, .rs-tile, [data-testid="stMetric"] {{
+  background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.015)) !important;
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(140,200,255,.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(124,92,255,.06), 0 18px 50px -24px rgba(34,211,238,.35) !important; }}
+.rs-hero {{ background: linear-gradient(150deg, rgba(60,40,180,.45), rgba(10,40,80,.35)) !important; }}
+.rs-hero::before, .rs-hero::after {{ display:none; }}
+.rs-hero {{ animation: rs-herog 4s ease-in-out infinite; }}
+@keyframes rs-herog {{ 50% {{ box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(34,211,238,.35), 0 0 60px -10px rgba(34,211,238,.55) !important; border-color: rgba(34,211,238,.45) !important; }} }}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.rs-card) {{
+  background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.01)) !important;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(140,200,255,.18) !important; border-radius: 24px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 30px -12px rgba(34,211,238,.45) !important; }}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.rs-card.alert) {{
+  border: 1px solid rgba(255,0,170,.55) !important;
+  box-shadow: 0 0 0 1px rgba(255,0,170,.2), 0 0 38px -6px rgba(255,0,170,.55), inset 0 0 30px -18px rgba(255,0,170,.6) !important;
+  animation: rs-alertpulse 2.4s ease-in-out infinite; }}
+@keyframes rs-alertpulse {{ 50% {{ box-shadow: 0 0 0 1px rgba(255,0,170,.35), 0 0 54px -4px rgba(255,0,170,.7), inset 0 0 36px -16px rgba(255,0,170,.7); }} }}
+.rs-badge.alert {{ color:#fff !important; background: linear-gradient(90deg, #ff00aa, #ff5f6d) !important;
+  box-shadow: 0 0 18px rgba(255,0,170,.8) !important; letter-spacing: .08em; }}
+.rs-badge.calm {{ letter-spacing: .06em; }}
+/* ---- neon buttons with a shimmer sweep ---- */
+.stButton > button, .stDownloadButton > button {{ position: relative; overflow: hidden; text-transform: uppercase;
+  font-family: var(--sci) !important; font-size: .8rem !important; letter-spacing: .12em !important;
+  background: linear-gradient(90deg, rgba(124,92,255,.95), rgba(34,211,238,.95)) !important;
+  box-shadow: 0 0 22px rgba(124,92,255,.65), 0 0 2px rgba(255,255,255,.8) inset !important; }}
+.stButton > button::after {{ content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: rs-shine 3.2s ease-in-out infinite; }}
+@keyframes rs-shine {{ 60%, 100% {{ left: 130%; }} }}
+.stButton > button:active {{ transform: scale(.97); }}
+.stButton > button:disabled::after {{ display:none; }}
+/* ---- inputs glow on focus ---- */
+[data-testid="stTextInput"] input:focus, [data-testid="stTextArea"] textarea:focus {{
+  box-shadow: 0 0 0 1px {CYAN}, 0 0 18px rgba(34,211,238,.5) !important; }}
+/* ---- top bar + tab bar: glass with neon line ---- */
+.rs-top {{ background: rgba(3,5,15,.55) !important; border-bottom: 1px solid transparent !important;
+  border-image: linear-gradient(90deg, transparent, {CYAN}, {VIOLET}, transparent) 1 !important; }}
+.rs-avatar {{ box-shadow: 0 0 16px rgba(34,211,238,.7); font-family: var(--hud); }}
+.st-key-nav {{ background: rgba(3,5,15,.6) !important; border-top: 1px solid transparent !important;
+  border-image: linear-gradient(90deg, transparent, {VIOLET}, {CYAN}, transparent) 1 !important; }}
+.st-key-nav [data-testid="stRadioOption"] p {{ font-family: var(--hud) !important; letter-spacing: .04em; text-transform: uppercase; font-size: .62rem !important; }}
+.st-key-nav [data-testid="stRadioOption"][data-selected="true"] {{ background: rgba(34,211,238,.10) !important;
+  box-shadow: inset 0 0 0 1px rgba(34,211,238,.45), 0 0 18px rgba(34,211,238,.35) !important; }}
+.st-key-nav [data-testid="stRadioOption"][data-selected="true"] p {{ text-shadow: 0 0 10px {CYAN}; }}
+/* ---- HUD details ---- */
+.rs-kicker {{ text-transform: uppercase; letter-spacing: .12em; font-size: .66rem !important; }}
+.rs-num {{ font-family: var(--sci); box-shadow: 0 0 18px rgba(34,211,238,.7) !important; }}
+.rs-meter i {{ box-shadow: 0 0 12px var(--m), 0 0 2px #fff; }}
+.rs-tile .n {{ text-shadow: 0 0 14px rgba(255,255,255,.35); }}
+.rs-cl {{ text-shadow: 0 0 14px rgba(34,211,238,.5); }}
+.rs-chip {{ border-color: rgba(34,211,238,.25) !important; background: rgba(34,211,238,.06) !important; }}
+.rs-g {{ position: relative; overflow: hidden; }}
+.rs-g::after {{ content:""; position:absolute; left:0; right:0; height: 40%; top:-40%; pointer-events:none;
+  background: linear-gradient(180deg, transparent, rgba(34,211,238,.12), transparent); animation: rs-scan 3.6s linear infinite; }}
+@keyframes rs-scan {{ to {{ top: 110%; }} }}
+.rs-ring-spin {{ transform-origin: 60px 62px; animation: rs-rot 12s linear infinite; }}
+@keyframes rs-rot {{ to {{ transform: rotate(360deg); }} }}
+/* ---- splash: boot sequence ---- */
+.rs-splash {{ background: radial-gradient(600px 400px at 50% 45%, #170d55, #03050f 70%) !important;
+  animation: rs-splash-out .7s 2.3s ease forwards !important; }}
+.rs-boot {{ position: relative; width: 190px; height: 190px; margin: 0 auto; display:grid; place-items:center; }}
+.rs-boot svg.ring {{ position:absolute; inset:0; animation: rs-rot 2.4s linear infinite; }}
+.rs-boot svg.ring2 {{ position:absolute; inset:16px; animation: rs-rot 3.6s linear infinite reverse; }}
+.rs-boot .logo {{ filter: drop-shadow(0 0 18px rgba(34,211,238,.9)); animation: rs-flicker 2.2s steps(1) both; }}
+@keyframes rs-flicker {{ 0% {{ opacity:0 }} 10% {{ opacity:1 }} 14% {{ opacity:.2 }} 18% {{ opacity:1 }} 40% {{ opacity:.6 }} 44%, 100% {{ opacity:1 }} }}
+.rs-load {{ width: 220px; height: 3px; margin: 18px auto 8px; background: rgba(255,255,255,.1); border-radius: 3px; overflow:hidden; }}
+.rs-load i {{ display:block; height:100%; background: linear-gradient(90deg, {VIOLET}, {CYAN}); box-shadow: 0 0 12px {CYAN};
+  animation: rs-loadbar 2.1s cubic-bezier(.6,.1,.2,1) both; }}
+@keyframes rs-loadbar {{ from {{ width: 0 }} to {{ width: 100% }} }}
+.rs-bootline {{ font-family: var(--hud); font-size: .68rem; color: #8fe9ff; letter-spacing: .14em; text-transform: uppercase; }}
+.rs-splash .rs-brand {{ font-family: var(--sci) !important; letter-spacing: .18em !important; font-size: 1.6rem !important;
+  text-shadow: 0 0 22px rgba(34,211,238,.8); }}
+@media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ animation: none !important; }} }}
+</style>"""
+
+
 def inject_css(app_shell=False):
     st.html(CSS.replace("\n\n", "\n"))
     if app_shell:
         st.html(APP_CSS)
+    st.html(FUTURE_CSS)
 
 
 def _h(s):
@@ -335,31 +449,42 @@ def outcome_tiles(name, colour, counts):
 
 
 def gauge(name, colour, risk, threshold):
-    """Semicircle gauge: arc = risk, white tick = the participant's threshold."""
+    """Holographic semicircle gauge: neon arc = risk, white tick = the
+    participant's threshold, with tick marks, a rotating outer ring and a scan line."""
     arc = math.pi * 50
     off = arc * (1 - risk)
     a = math.pi * threshold
-    x1, y1 = 60 - 38 * math.cos(a), 62 - 38 * math.sin(a)
-    x2, y2 = 60 - 58 * math.cos(a), 62 - 58 * math.sin(a)
+    x1, y1 = 60 - 36 * math.cos(a), 62 - 36 * math.sin(a)
+    x2, y2 = 60 - 60 * math.cos(a), 62 - 60 * math.sin(a)
     above = risk >= threshold
-    flag = (f'<text x="60" y="80" text-anchor="middle" font-size="8.5" font-weight="800" '
-            f'fill="{WARNING}">⚠ ABOVE THRESHOLD</text>' if above else
-            f'<text x="60" y="80" text-anchor="middle" font-size="8.5" fill="{INK_2}">below threshold</text>')
-    glow = f'filter="url(#gl{name[:2]})"' if above else ""
+    gid = "g" + "".join(ch for ch in name if ch.isalpha())[:4]
+    ticks = "".join(
+        f'<line x1="{60 - 41 * math.cos(math.pi * k / 20):.1f}" y1="{62 - 41 * math.sin(math.pi * k / 20):.1f}" '
+        f'x2="{60 - (44 if k % 5 else 46) * math.cos(math.pi * k / 20):.1f}" '
+        f'y2="{62 - (44 if k % 5 else 46) * math.sin(math.pi * k / 20):.1f}" '
+        f'stroke="rgba(180,220,255,{.55 if k % 5 == 0 else .22})" stroke-width="1"/>' for k in range(21))
+    flag = (f'<text x="60" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" '
+            f'font-weight="700" letter-spacing="1" fill="#ff4fc3">▲ ABOVE THRESHOLD</text>' if above else
+            f'<text x="60" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" '
+            f'letter-spacing="1" fill="{INK_2}">BELOW THRESHOLD</text>')
     return (f'<div class="rs-g"><svg viewBox="0 0 120 86" role="img" aria-label="{_h(name)} risk {risk:.0%}">'
-            f'<defs><filter id="gl{name[:2]}" x="-50%" y="-50%" width="200%" height="200%">'
-            f'<feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/>'
-            f'<feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
-            f'<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="rgba(255,255,255,.08)" '
-            f'stroke-width="10" stroke-linecap="round"/>'
-            f'<path class="rs-arc" d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="{colour}" '
-            f'stroke-width="10" stroke-linecap="round" stroke-dasharray="{arc:.2f}" '
-            f'stroke-dashoffset="{off:.2f}" {glow}/>'
+            f'<defs><filter id="{gid}" x="-50%" y="-50%" width="200%" height="200%">'
+            f'<feGaussianBlur stdDeviation="{3 if above else 1.8}" result="b"/><feMerge><feMergeNode in="b"/>'
+            f'<feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+            f'<linearGradient id="{gid}l" x1="0" x2="1"><stop offset="0" stop-color="{colour}" stop-opacity=".55"/>'
+            f'<stop offset="1" stop-color="{colour}"/></linearGradient></defs>'
+            f'<g class="rs-ring-spin"><path d="M4 62 A56 56 0 0 1 116 62" fill="none" stroke="{colour}" '
+            f'stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 5"/></g>'
+            f'<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="rgba(255,255,255,.07)" '
+            f'stroke-width="8" stroke-linecap="round"/>{ticks}'
+            f'<path class="rs-arc" d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="url(#{gid}l)" '
+            f'stroke-width="8" stroke-linecap="round" stroke-dasharray="{arc:.2f}" '
+            f'stroke-dashoffset="{off:.2f}" filter="url(#{gid})"/>'
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#fff" '
-            f'stroke-width="2.5" stroke-linecap="round"/>'
-            f'<text x="60" y="60" text-anchor="middle" font-family="Space Grotesk" font-size="24" '
-            f'font-weight="700" fill="#fff">{risk:.0%}</text>{flag}</svg>'
-            f'<div class="rs-gname"><span class="rs-dot" style="--k:{colour};width:9px;height:9px">'
+            f'stroke-width="2" stroke-linecap="round" filter="url(#{gid})"/>'
+            f'<text x="60" y="58" text-anchor="middle" font-family="Orbitron" font-size="19" '
+            f'font-weight="800" fill="#fff" style="filter:drop-shadow(0 0 6px {colour})">{risk:.0%}</text>'
+            f'{flag}</svg><div class="rs-gname"><span class="rs-dot" style="--k:{colour};width:9px;height:9px">'
             f'</span>{_h(name)}</div></div>')
 
 
@@ -530,9 +655,14 @@ def sample_banner():
 
 # ------------------------------------------------------------ app-shell pieces
 def splash():
-    st.markdown(f'<div class="rs-splash"><div>{LOGO.format(s=96)}<div class="rs-brand">{BRAND}</div>'
-                f'<div class="rs-tag" style="margin-top:6px">{TAGLINE}</div></div></div>',
-                unsafe_allow_html=True)
+    ring = (f'<svg class="ring" viewBox="0 0 190 190"><circle cx="95" cy="95" r="90" fill="none" '
+            f'stroke="{CYAN}" stroke-width="2" stroke-dasharray="40 18 6 18" opacity=".9"/></svg>'
+            f'<svg class="ring2" viewBox="0 0 158 158"><circle cx="79" cy="79" r="74" fill="none" '
+            f'stroke="{VIOLET}" stroke-width="2" stroke-dasharray="3 9" opacity=".9"/></svg>')
+    st.markdown(f'<div class="rs-splash"><div><div class="rs-boot">{ring}<div class="logo">'
+                f'{LOGO.format(s=92)}</div></div><div class="rs-brand">{BRAND.upper()}</div>'
+                f'<div class="rs-load"><i></i></div><div class="rs-bootline">Initialising risk '
+                f'engines…</div></div></div>', unsafe_allow_html=True)
 
 
 def top_bar(initials=""):
