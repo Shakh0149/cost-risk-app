@@ -19,7 +19,8 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import average_precision_score, roc_auc_score
+from scipy.stats import binomtest
+from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
@@ -128,7 +129,61 @@ def threshold_for_far(scores, y, target_far):
     return best
 
 
-# ------------------------------------------------------------------ 6. Run all
+# --------------------------------------------- 6. How sure are we? (uncertainty)
+def bootstrap_auc(y, s_bench, s_rf, n_boot=config.N_BOOTSTRAP, seed=config.RANDOM_SEED):
+    """95% confidence intervals for each AUC and for the DIFFERENCE (forest minus
+    benchmark), by bootstrapping: re-draw the test contracts with replacement
+    many times and recompute. Overruns and on-budget contracts are re-drawn
+    separately so every resample contains both. If the interval for the
+    difference includes 0, the test data cannot tell the two approaches apart."""
+    rng = np.random.default_rng(seed)
+    pos, neg = np.flatnonzero(y == 1), np.flatnonzero(y == 0)
+    bench, rf, diff = [], [], []
+    for _ in range(n_boot):
+        i = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+        a_b, a_r = roc_auc_score(y[i], s_bench[i]), roc_auc_score(y[i], s_rf[i])
+        bench.append(a_b); rf.append(a_r); diff.append(a_r - a_b)
+
+    def ci(v):
+        return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
+    diff = np.array(diff)
+    return {"benchmark_auc_95ci": ci(bench), "random_forest_auc_95ci": ci(rf),
+            "auc_difference": float(roc_auc_score(y, s_rf) - roc_auc_score(y, s_bench)),
+            "auc_difference_95ci": ci(diff),
+            # Share of resamples where the forest did NOT beat the benchmark.
+            "bootstrap_p_rf_not_better": float(np.mean(diff <= 0))}
+
+
+def mcnemar_caught(y, alert_bench, alert_rf):
+    """RQ2 significance: of the real overruns, how many did ONLY the forest
+    catch, and how many did ONLY the benchmark catch? Overruns both or neither
+    caught say nothing about which is better. If the two approaches were
+    equally good, each 'only one caught it' case would be a coin flip, so an
+    exact binomial (McNemar) test gives the p-value."""
+    over = y == 1
+    only_rf = int(np.sum(over & alert_rf & ~alert_bench))
+    only_bench = int(np.sum(over & alert_bench & ~alert_rf))
+    n = only_rf + only_bench
+    p = binomtest(only_rf, n, 0.5).pvalue if n else 1.0
+    return {"overruns_caught_only_by_rf": only_rf,
+            "overruns_caught_only_by_benchmark": only_bench,
+            "caught_by_both": int(np.sum(over & alert_rf & alert_bench)),
+            "caught_by_neither": int(np.sum(over & ~alert_rf & ~alert_bench)),
+            "mcnemar_exact_p": float(p)}
+
+
+def calibration_table(y, scores, bins=(0, .1, .2, .3, .4, .5, .6, 1.0001)):
+    """Calibration: when an approach says '30% risk', do about 30% of those
+    contracts really overrun? Groups test contracts by predicted risk and
+    compares the average prediction with the actual overrun rate."""
+    band = pd.cut(scores, bins, right=False,
+                  labels=[f"{a:.0%}-{min(b, 1):.0%}" for a, b in zip(bins[:-1], bins[1:])])
+    t = pd.DataFrame({"band": band, "pred": scores, "y": y}).groupby("band", observed=True)
+    return t.agg(contracts=("y", "size"), mean_predicted=("pred", "mean"),
+                 actual_overrun_rate=("y", "mean")).reset_index()
+
+
+# ------------------------------------------------------------------ 7. Run all
 def main():
     df = load_contracts()
     train, test = temporal_split(df)
@@ -152,14 +207,26 @@ def main():
         "rf_best_settings": search.best_params_,
         "rf_cv_auc_in_training": float(search.best_score_),
     }
+    alerts, calib = {}, []
     for name, col in [("benchmark", "benchmark_risk"), ("random_forest", "rf_risk")]:
         s = test[col].to_numpy()
         t = threshold_for_far(s, y_test, config.MATCHED_FALSE_ALERT_RATE)
+        alerts[name] = s >= t
         results[name] = {
             "auc": float(roc_auc_score(y_test, s)),                 # RQ1
             "average_precision": float(average_precision_score(y_test, s)),
+            # Brier score: average squared gap between predicted risk and what
+            # happened (0 = perfect; lower is better). Measures calibration.
+            "brier_score": float(brier_score_loss(y_test, s)),
             "at_matched_false_alert_rate": confusion_at(s, y_test, t),  # RQ2
         }
+        calib.append(calibration_table(y_test, s).assign(approach=name))
+
+    results["rq1_uncertainty"] = bootstrap_auc(
+        y_test, test["benchmark_risk"].to_numpy(), test["rf_risk"].to_numpy())
+    results["rq2_significance"] = mcnemar_caught(
+        y_test, alerts["benchmark"], alerts["random_forest"])
+    pd.concat(calib).to_csv(config.CALIBRATION_CSV, index=False)
 
     test.to_csv(config.TEST_SCORES_CSV, index=False)
     pick_app_contracts(test).to_csv(config.APP_CONTRACTS_CSV, index=False)

@@ -234,6 +234,32 @@ def researcher_view():
                      "Actual false-alert rate": f"{m['false_alert_rate']:.0%}"})
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
 
+    # -- How sure are we? (added by model.py; older outputs may not have it) --
+    u, sig = evaluation.get("rq1_uncertainty"), evaluation.get("rq2_significance")
+    if u and sig:
+        lo, hi = u["auc_difference_95ci"]
+        st.markdown(
+            f"**RQ1 uncertainty.** Benchmark AUC 95% CI "
+            f"{u['benchmark_auc_95ci'][0]:.2f} to {u['benchmark_auc_95ci'][1]:.2f}; "
+            f"random forest {u['random_forest_auc_95ci'][0]:.2f} to "
+            f"{u['random_forest_auc_95ci'][1]:.2f}. Difference (forest minus benchmark) "
+            f"{u['auc_difference']:+.3f}, 95% CI {lo:+.3f} to {hi:+.3f}"
+            + (" — includes 0, so the test data cannot separate the two."
+               if lo <= 0 <= hi else "."))
+        st.markdown(
+            f"**RQ2 significance.** At the matched false-alert rate, "
+            f"{sig['overruns_caught_only_by_rf']} overruns were caught only by the forest and "
+            f"{sig['overruns_caught_only_by_benchmark']} only by the benchmark "
+            f"(exact McNemar p = {sig['mcnemar_exact_p']:.3f}).")
+        st.markdown(
+            f"**Calibration (Brier score, lower is better).** Benchmark "
+            f"{evaluation['benchmark']['brier_score']:.3f}, random forest "
+            f"{evaluation['random_forest']['brier_score']:.3f}.")
+        if os.path.exists(config.CALIBRATION_CSV):
+            cal = pd.read_csv(config.CALIBRATION_CSV)
+            with st.expander("Calibration table: predicted vs actual overrun rate"):
+                st.dataframe(cal, hide_index=True, use_container_width=True)
+
     st.subheader("Participant decisions")
     if os.path.exists(config.DECISIONS_LOG_CSV):
         log = pd.read_csv(config.DECISIONS_LOG_CSV)

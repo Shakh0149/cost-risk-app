@@ -46,7 +46,10 @@ USING_SYNTHETIC_DATA = True   # set to False when CONTRACTS_CSV is real data
 TEST_SCORES_CSV = "outputs/test_scores.csv"       # every test contract + both risks
 APP_CONTRACTS_CSV = "outputs/app_contracts.csv"   # the 10 shown in the app
 EVALUATION_JSON = "outputs/evaluation.json"       # RQ1/RQ2 results
+CALIBRATION_CSV = "outputs/calibration.csv"       # predicted vs actual overrun rate
 DATA_CHECK_MD = "outputs/data_check.md"           # report from check_data.py
 DECISIONS_LOG_CSV = "logs/participant_decisions.csv"
+
+N_BOOTSTRAP = 2000  # resamples for the 95% confidence intervals (RQ1)
 
 RANDOM_SEED = 42  # fixed so results are reproducible

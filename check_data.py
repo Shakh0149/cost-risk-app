@@ -146,7 +146,7 @@ def check(path):
         why = "no usable overrun data. Agree a revised scope with your supervisor."
 
     if problems:
-        why += " Fix the problems below before running model.py."
+        why += " Fix the problems listed above before running model.py."
         out += ["", "## Problems (must fix)", *[f"- {p}" for p in problems]]
     if warnings:
         out += ["", "## Warnings (check)", *[f"- {w}" for w in warnings]]
