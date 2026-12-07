@@ -27,6 +27,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+import ui
 from decision_log import load_log, remote_enabled, save_decision
 
 st.set_page_config(page_title="Cost-risk review", page_icon="🛣️", layout="centered")  # one narrow column suits phones
@@ -47,6 +48,7 @@ if not os.path.exists(config.APP_CONTRACTS_CSV):
     st.stop()
 
 test, shown, evaluation = load_outputs()
+ui.inject_css()
 
 if config.USING_SYNTHETIC_DATA:
     st.warning("**Sample data only.** Every contract and figure in this app is synthetic "
@@ -84,7 +86,7 @@ view = st.query_params.get("view", "participant")
 
 # =================================================================== PARTICIPANT
 def participant_view():
-    st.title("Cost-risk review")
+    ui.hero("Cost-risk review", "Which road contracts deserve a closer cost review?")
 
     # ---- Stage 1: ID and consent ------------------------------------------
     if ss.stage == "start":
@@ -102,6 +104,7 @@ def participant_view():
 
     # ---- Stage 3: finished --------------------------------------------------
     if ss.stage == "done":
+        st.balloons()
         st.success("Your choices have been saved. Thank you. Please return to the interview.")
         for w in ss.get("save_warnings", []):
             st.warning(w + " Please tell the researcher.")
@@ -113,15 +116,13 @@ def participant_view():
 
     # ---- Stage 2: the task ---------------------------------------------------
     st.caption(f"Participant {ss.pid}")
-    st.markdown(
-        "Each contract below has **two risk estimates**, both made using only "
-        "information available when the contract was awarded:\n"
-        "- **Historical benchmark**: the share of past contracts of the same scheme type "
-        "and value band that overran.\n"
-        "- **Random forest**: a machine-learning model trained on past contracts that "
-        "combines all the award-stage details.\n\n"
-        f"An *overrun* means a final cost more than {config.OVERRUN_THRESHOLD:.0%} "
-        "above the award budget.")
+    flagged_now = [lab for lab in shown["label"] if ss.get(f"flag_{lab}")]
+    ui.steps(3 if len(flagged_now) >= config.REVIEW_BUDGET else (2 if flagged_now else 1))
+    st.markdown("Each contract has **two risk estimates**, both made using only information "
+                "available when the contract was awarded:")
+    ui.approach_key()
+    st.caption(f"An overrun means a final cost more than {config.OVERRUN_THRESHOLD:.0%} "
+               "above the award budget.")
 
     # -- The alert threshold and its effect on the historical test contracts --
     st.subheader("1. Choose an alert threshold")
@@ -133,13 +134,10 @@ def participant_view():
     y = test["overrun"].to_numpy()
     st.write(f"What this threshold would have done on **{len(test)} later historical contracts** "
              f"({int(y.sum())} of which overran):")
-    # A small 3-column table fits a phone screen better than six big numbers.
-    summary = []
-    for name, key in [("Benchmark", "benchmark_risk"), ("Random forest", "rf_risk")]:
-        c = counts_at(test[key].to_numpy(), y, threshold)
-        summary.append({"Approach": name, "Caught": c["caught"],
-                        "Missed": c["missed"], "False alerts": c["false_alerts"]})
-    st.table(pd.DataFrame(summary).set_index("Approach"))  # plain table, no toolbar
+    # Three tiles per approach (caught / missed / false alerts) fit a phone screen.
+    for name, key, colour in [("Historical benchmark", "benchmark_risk", ui.BENCH),
+                              ("Random forest", "rf_risk", ui.RF)]:
+        ui.outcome_tiles(name, colour, counts_at(test[key].to_numpy(), y, threshold))
 
     # -- The example contracts: one card each (readable on a phone) ------------
     st.subheader(f"2. Review the {len(shown)} contracts")
@@ -151,11 +149,9 @@ def participant_view():
     for _, c in shown.iterrows():
         lab = c["label"]
         with st.container(border=True):
-            st.markdown(f"**{lab}** · {c['scheme_type']} · £{c['award_budget_gbp_m']:.1f}m")
-            for name, key in [("Benchmark", "benchmark_risk"), ("Random forest", "rf_risk")]:
-                risk = float(c[key])
-                alert = " ⚠️ alert" if risk >= threshold else ""
-                st.progress(risk, text=f"{name}: {risk:.0%}{alert}")
+            st.markdown(ui.contract_card_html(lab, c["scheme_type"], c["award_budget_gbp_m"],
+                                              float(c["benchmark_risk"]), float(c["rf_risk"]),
+                                              threshold), unsafe_allow_html=True)
             # The real outcome (overran or not) is deliberately NOT shown.
             with st.expander("Contract details"):
                 st.markdown(
@@ -167,7 +163,7 @@ def participant_view():
                     f"- Utilities diversions: {'Yes' if str(c['utilities_diversions']) == 'True' else 'No'}\n"
                     f"- Planned duration: {c['planned_duration_months']} months")
             # Once the budget is used up, the other tick boxes are disabled.
-            st.checkbox("Flag for closer review", key=f"flag_{lab}",
+            st.checkbox("🚩 Flag for closer review", key=f"flag_{lab}",
                         disabled=budget_used and lab not in flagged)
             if lab in flagged:
                 st.text_area(f"Why did you flag {lab}?", key=f"reason_{lab}")
@@ -176,8 +172,9 @@ def participant_view():
     st.subheader("3. Submit")
     reasons = {lab: ss.get(f"reason_{lab}", "").strip() for lab in flagged}
     missing = [lab for lab in flagged if not reasons[lab]]
-    st.write(f"Flagged: {', '.join(flagged) if flagged else 'none yet'} "
-             f"({len(flagged)} of {config.REVIEW_BUDGET})")
+    st.progress(len(flagged) / config.REVIEW_BUDGET,
+                text=f"🚩 Flagged {len(flagged)} of {config.REVIEW_BUDGET}: "
+                     f"{', '.join(flagged) if flagged else 'none yet'}")
     if st.button("Submit my choices", type="primary", use_container_width=True,
                  disabled=not flagged or bool(missing)):
         ids = shown.set_index("label")["contract_id"]
@@ -202,7 +199,7 @@ def participant_view():
 
 # ==================================================================== RESEARCHER
 def researcher_view():
-    st.title("Researcher view")
+    ui.hero("Researcher view", "RQ1 and RQ2 results, explainability and participant decisions")
     expected = researcher_password()
     if not expected:
         st.error("No researcher password set. Add RESEARCHER_PASSWORD to Streamlit secrets "
@@ -218,51 +215,80 @@ def researcher_view():
              f"(test overrun rate {evaluation['test_overrun_rate']:.0%}). "
              f"Both approaches held to a false-alert rate of at most "
              f"{s['matched_false_alert_rate']:.0%}.")
+    b, f = evaluation["benchmark"], evaluation["random_forest"]
+    bm, fm = b["at_matched_false_alert_rate"], f["at_matched_false_alert_rate"]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("🔵 Benchmark AUC", f"{b['auc']:.2f}")
+    c2.metric("🟠 Forest AUC", f"{f['auc']:.2f}", f"{f['auc'] - b['auc']:+.2f} vs benchmark")
+    c3.metric("✅ Caught: benchmark", bm["caught"])
+    c4.metric("✅ Caught: forest", fm["caught"], f"{fm['caught'] - bm['caught']:+d}")
+
+    u, sig = evaluation.get("rq1_uncertainty"), evaluation.get("rq2_significance")
+    if u:
+        st.markdown("**AUC with 95% confidence intervals** (dashed line = guessing)")
+        st.altair_chart(ui.auc_interval_chart([
+            {"approach": "Historical benchmark", "auc": b["auc"],
+             "lo": u["benchmark_auc_95ci"][0], "hi": u["benchmark_auc_95ci"][1]},
+            {"approach": "Random forest", "auc": f["auc"],
+             "lo": u["random_forest_auc_95ci"][0], "hi": u["random_forest_auc_95ci"][1]},
+        ]), use_container_width=True)
+        lo, hi = u["auc_difference_95ci"]
+        (st.warning if lo <= 0 <= hi else st.success)(
+            f"Difference (forest minus benchmark) {u['auc_difference']:+.3f}, "
+            f"95% CI {lo:+.3f} to {hi:+.3f}"
+            + (": includes 0, so the test data cannot separate the two." if lo <= 0 <= hi
+               else ": excludes 0."))
+
+    st.markdown(f"**At the matched false-alert rate ({s['matched_false_alert_rate']:.0%})**")
+    st.altair_chart(ui.matched_rate_chart([
+        {"approach": "Historical benchmark", "Caught": bm["caught"], "Missed": bm["missed"],
+         "False alerts": bm["false_alerts"]},
+        {"approach": "Random forest", "Caught": fm["caught"], "Missed": fm["missed"],
+         "False alerts": fm["false_alerts"]},
+    ]), use_container_width=True)
+    if sig:
+        st.markdown(
+            f"**RQ2 significance.** {sig['overruns_caught_only_by_rf']} overruns were caught "
+            f"only by the forest and {sig['overruns_caught_only_by_benchmark']} only by the "
+            f"benchmark (exact McNemar p = {sig['mcnemar_exact_p']:.3f}).")
+
     rows = []
     for key, name in [("benchmark", "Historical benchmark"), ("random_forest", "Random forest")]:
         r, m = evaluation[key], evaluation[key]["at_matched_false_alert_rate"]
         rows.append({"Approach": name, "AUC": round(r["auc"], 3),
                      "Average precision": round(r["average_precision"], 3),
+                     "Brier score": round(r.get("brier_score", float("nan")), 3),
                      "Threshold used": f"{m['threshold']:.0%}",
                      "Overruns caught": m["caught"], "Overruns missed": m["missed"],
                      "False alerts": m["false_alerts"],
                      "Actual false-alert rate": f"{m['false_alert_rate']:.0%}"})
-    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    with st.expander("Results table"):
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
 
-    # -- How sure are we? (added by model.py; older outputs may not have it) --
-    u, sig = evaluation.get("rq1_uncertainty"), evaluation.get("rq2_significance")
-    if u and sig:
-        lo, hi = u["auc_difference_95ci"]
-        st.markdown(
-            f"**RQ1 uncertainty.** Benchmark AUC 95% CI "
-            f"{u['benchmark_auc_95ci'][0]:.2f} to {u['benchmark_auc_95ci'][1]:.2f}; "
-            f"random forest {u['random_forest_auc_95ci'][0]:.2f} to "
-            f"{u['random_forest_auc_95ci'][1]:.2f}. Difference (forest minus benchmark) "
-            f"{u['auc_difference']:+.3f}, 95% CI {lo:+.3f} to {hi:+.3f}"
-            + (" — includes 0, so the test data cannot separate the two."
-               if lo <= 0 <= hi else "."))
-        st.markdown(
-            f"**RQ2 significance.** At the matched false-alert rate, "
-            f"{sig['overruns_caught_only_by_rf']} overruns were caught only by the forest and "
-            f"{sig['overruns_caught_only_by_benchmark']} only by the benchmark "
-            f"(exact McNemar p = {sig['mcnemar_exact_p']:.3f}).")
-        st.markdown(
-            f"**Calibration (Brier score, lower is better).** Benchmark "
-            f"{evaluation['benchmark']['brier_score']:.3f}, random forest "
-            f"{evaluation['random_forest']['brier_score']:.3f}.")
-        if os.path.exists(config.CALIBRATION_CSV):
-            cal = pd.read_csv(config.CALIBRATION_CSV)
-            with st.expander("Calibration table: predicted vs actual overrun rate"):
-                st.dataframe(cal, hide_index=True, use_container_width=True)
+    if os.path.exists(config.CALIBRATION_CSV):
+        st.subheader("Calibration: does a 30% risk mean 30%?")
+        st.caption("Points on the dashed line are well calibrated. Brier score (lower is "
+                   f"better): benchmark {b.get('brier_score', float('nan')):.3f}, "
+                   f"forest {f.get('brier_score', float('nan')):.3f}.")
+        cal = pd.read_csv(config.CALIBRATION_CSV)
+        st.altair_chart(ui.calibration_chart(cal), use_container_width=True)
+        with st.expander("Calibration table"):
+            st.dataframe(cal, hide_index=True, use_container_width=True)
+
+    if os.path.exists(config.SENSITIVITY_CSV):
+        st.subheader("Sensitivity: do the results hold under other settings?")
+        sens = pd.read_csv(config.SENSITIVITY_CSV)
+        st.altair_chart(ui.sensitivity_chart(sens), use_container_width=True)
+        with st.expander("Sensitivity table"):
+            st.dataframe(sens, hide_index=True, use_container_width=True)
 
     if os.path.exists(config.IMPORTANCE_CSV):
         st.subheader("What drives the random forest?")
         imp = pd.read_csv(config.IMPORTANCE_CSV)
-        st.write("Permutation importance on the test contracts: how much the forest's AUC "
-                 "drops when one award-stage field is shuffled. Bigger = the forest relies "
-                 "on it more; around 0 = no help.")
-        st.bar_chart(imp.set_index("field")["auc_drop_mean"], horizontal=True,
-                     x_label="Drop in AUC", y_label="")
+        st.caption("Permutation importance on the test contracts: how much the forest's AUC "
+                   "drops when one award-stage field is shuffled. Bigger = the forest relies "
+                   "on it more; around 0 = no help.")
+        st.altair_chart(ui.importance_chart(imp), use_container_width=True)
 
     st.subheader("Participant decisions")
     st.caption("Permanent copy: private GitHub repository." if remote_enabled() else
@@ -274,16 +300,20 @@ def researcher_view():
             "Preview with dummy participants (SYNTHETIC test data, not real)"):
         st.error("Showing SYNTHETIC dummy participants made up for testing. Do not report.")
         log = pd.read_csv(dummy_path)
-    if log is not None:
-        st.write(f"{len(log)} submissions so far.")
-        st.dataframe(log, hide_index=True, use_container_width=True)
+    if log is not None and len(log):
+        c1, c2, c3 = st.columns(3)
+        c1.metric("👥 Submissions", len(log))
+        c2.metric("⏱️ Median minutes", f"{log['seconds_on_task'].median() / 60:.1f}")
+        c3.metric("🎚️ Median threshold", f"{log['threshold_at_submit'].astype(float).median():.0%}")
+        st.altair_chart(ui.flag_count_chart(log), use_container_width=True)
+        with st.expander("Decision log"):
+            st.dataframe(log, hide_index=True, use_container_width=True)
         st.download_button("Download decision log (CSV)", log.to_csv(index=False),
                            "participant_decisions.csv", "text/csv")
     else:
         st.info("No submissions yet.")
     st.download_button("Download test-contract scores (CSV)", test.to_csv(index=False),
                        "test_scores.csv", "text/csv")
-
 
 if view == "researcher":
     researcher_view()

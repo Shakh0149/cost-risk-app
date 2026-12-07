@@ -13,7 +13,7 @@ def test_participant_can_complete_task(monkeypatch, tmp_path):
     assert not at.exception
     # Flag three contracts and give a reason for each.
     for i in range(config.REVIEW_BUDGET):
-        flags = [c for c in at.checkbox if c.label == "Flag for closer review"]
+        flags = [c for c in at.checkbox if c.label.endswith("Flag for closer review")]
         flags[i].check().run()
     for ta in at.text_area:
         ta.input("High ground risk at outline design").run()
