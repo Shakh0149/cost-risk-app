@@ -18,6 +18,7 @@ road improvement projects in England: random forest versus a historical benchmar
 | `analyse_decisions.py` | Summarises the participant log for RQ3: whose top-3 contracts people followed (forest or benchmark), threshold use, time on task, and common words in reasons. |
 | `make_dummy_participants.py` | **SYNTHETIC test data only.** Makes 30 dummy participants (`DUMMY-01` to `DUMMY-30`) in the app's log format and 6 dummy interview transcripts, in `data/dummy/`. |
 | `app.py` | The Streamlit app participants use (phone-first layout), plus a password-protected researcher view. |
+| `ui.py` | The **Roadsight** app look: logo, dark theme, splash screen, top bar, bottom tab bar, animated risk gauges, contract cards and dashboard charts. Blue = historical benchmark, orange = random forest, aqua = logistic regression; green / red / amber = caught / missed / false alert, always with an icon and a word so colour is never the only cue. |
 | `decision_log.py` | Saves each participant's decisions locally and, if set up, permanently to a private GitHub repository. |
 | `tests/` | Automated checks (run `pytest`): no data leakage, correct split, benchmark, matched threshold, statistics, decision log and a full run-through of the app. |
 | `.streamlit/config.toml` | Hides Streamlit's developer menu from participants and sets the colour. |
@@ -53,6 +54,12 @@ road improvement projects in England: random forest versus a historical benchmar
    the same link with `?view=researcher` on the end.
 
 ## On phones
+
+Participants see **Roadsight**, laid out like a phone app: a splash screen, a sign-in screen
+(participant ID and consent), then four tabs in a bottom bar: **Home** (progress and the three
+steps), **Contracts** (the 10 cards with risk gauges and the flag tick boxes), **Insights** (the
+alert threshold and what each engine would have caught) and **Profile** (their ID and the study
+information). "Roadsight" is a working name you can change in `ui.py` (`BRAND`).
 
 The app is laid out for phones first: one column, one card per contract, tick boxes to flag.
 Participants just open the link in their phone browser. Nothing needs installing. To make it feel

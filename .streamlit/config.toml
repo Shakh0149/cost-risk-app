@@ -3,5 +3,10 @@
 [client]
 toolbarMode = "minimal"
 
+# Roadsight dark theme (the rest of the look is in ui.py).
 [theme]
-primaryColor = "#1f6feb"
+base = "dark"
+primaryColor = "#7c5cff"
+backgroundColor = "#060a18"
+secondaryBackgroundColor = "#17203f"
+textColor = "#eef1ff"
