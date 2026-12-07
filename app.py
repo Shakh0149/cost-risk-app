@@ -30,7 +30,7 @@ import config
 import ui
 from decision_log import load_log, remote_enabled, save_decision
 
-st.set_page_config(page_title="Cost-risk review", page_icon="🛣️", layout="centered")  # one narrow column suits phones
+st.set_page_config(page_title="Roadsight · Cost-risk review", page_icon="🛣️", layout="centered")  # one narrow column suits phones
 
 
 # ----------------------------------------------------------------- Load data
@@ -48,11 +48,7 @@ if not os.path.exists(config.APP_CONTRACTS_CSV):
     st.stop()
 
 test, shown, evaluation = load_outputs()
-ui.inject_css()
 
-if config.USING_SYNTHETIC_DATA:
-    st.warning("**Sample data only.** Every contract and figure in this app is synthetic "
-               "(made up for testing). None are real National Highways contracts.")
 
 
 def counts_at(scores, y, threshold):
@@ -82,124 +78,211 @@ ss.setdefault("thresholds_tried", [])
 
 # The researcher view is reached at <app address>?view=researcher
 view = st.query_params.get("view", "participant")
+ui.inject_css(app_shell=view != "researcher")
+if config.USING_SYNTHETIC_DATA:
+    ui.sample_banner()
 
 
 # =================================================================== PARTICIPANT
-def participant_view():
-    ui.hero("Cost-risk review", "Which road contracts deserve a closer cost review?")
+# The participant side looks and behaves like a phone app: a splash screen,
+# an onboarding screen (ID + consent), then four tabs in a bottom bar.
+# The research task is unchanged: one alert threshold (every value tried is
+# logged), 10 contract cards with both risk scores, up to REVIEW_BUDGET flags,
+# a reason for each, and one row in the decision log on submit.
+TABS = ["🏠\nHome", "📋\nContracts", "📊\nInsights", "👤\nProfile"]
 
-    # ---- Stage 1: ID and consent ------------------------------------------
-    if ss.stage == "start":
-        st.write("Thank you for taking part. This task takes about 20 minutes. "
-                 "Please do not enter your name: use the participant ID you were given.")
-        pid = st.text_input("Participant ID (for example P07)").strip().upper()
-        consent = st.checkbox("I have read the participant information sheet and I consent "
-                              "to my choices in this task being recorded for the study.")
-        if st.button("Start", use_container_width=True, disabled=not (pid and consent)):
-            ss.pid = pid
-            ss.start_time = time.time()
-            ss.stage = "task"
-            st.rerun()
-        return
 
-    # ---- Stage 3: finished --------------------------------------------------
-    if ss.stage == "done":
-        st.balloons()
-        st.success("Your choices have been saved. Thank you. Please return to the interview.")
-        for w in ss.get("save_warnings", []):
-            st.warning(w + " Please tell the researcher.")
-        if st.button("Start a new participant"):
-            for k in list(ss.keys()):
-                del ss[k]
-            st.rerun()
-        return
+def _set_threshold():
+    ss.threshold = ss.thr_w / 100
+    if not ss.thresholds_tried or ss.thresholds_tried[-1] != ss.threshold:
+        ss.thresholds_tried.append(ss.threshold)   # log every threshold they try
 
-    # ---- Stage 2: the task ---------------------------------------------------
-    st.caption(f"Participant {ss.pid}")
-    flagged_now = [lab for lab in shown["label"] if ss.get(f"flag_{lab}")]
-    ui.steps(3 if len(flagged_now) >= config.REVIEW_BUDGET else (2 if flagged_now else 1))
-    st.markdown("Each contract has **two risk estimates**, both made using only information "
-                "available when the contract was awarded:")
+
+def _toggle_flag(lab):
+    on = ss[f"flag_{lab}"]
+    if on and lab not in ss.flags:
+        ss.flags.append(lab)
+    if not on and lab in ss.flags:
+        ss.flags.remove(lab)
+
+
+def _save_reason(lab):
+    ss.reasons[lab] = ss[f"reason_{lab}"]
+
+
+def _go(tab):
+    ss.nav = tab
+
+
+def onboarding():
+    if not ss.get("splashed"):
+        ui.splash()
+        ss.splashed = True
+    ui.landing(len(test), len(shown))
+    pid = st.text_input("Participant ID (for example P07)").strip().upper()
+    consent = st.checkbox("I have read the participant information sheet and I consent "
+                          "to my choices in this task being recorded for the study.")
+    if st.button("Start reviewing  →", use_container_width=True, disabled=not (pid and consent)):
+        ss.pid = pid
+        ss.start_time = time.time()
+        ss.stage = "task"
+        ss.nav = TABS[0]
+        st.rerun()
+
+
+def home_tab():
+    ui.progress_ring(len(ss.flags), config.REVIEW_BUDGET, ss.pid)
+    ui.screen_title("Your task", "Three steps. About 20 minutes.")
+    tried = len(ss.thresholds_tried) > 1
+    ui.todo("🎚️", "Set your alert threshold", "See what each engine would catch.", tried)
+    if not tried:
+        st.button("Open Insights  →", key="go_ins", on_click=_go, args=(TABS[2],),
+                  use_container_width=True)
+    full = len(ss.flags) >= config.REVIEW_BUDGET
+    ui.todo("📋", f"Flag {config.REVIEW_BUDGET} contracts",
+            f"{len(ss.flags)} of {config.REVIEW_BUDGET} flagged so far.", full)
+    if not full:
+        st.button("Review contracts  →", key="go_con", on_click=_go, args=(TABS[1],),
+                  use_container_width=True)
+    ready = ready_to_submit()
+    ui.todo("🚀", "Submit your choices", "Sends your flags and reasons to the researcher.", False)
+    submit_button("home")
+    if not ready and full:
+        st.caption("Add a reason for each flagged contract (Contracts tab) to submit.")
+
+
+def contracts_tab():
+    ui.screen_title("Contracts", f"Flag the {config.REVIEW_BUDGET} that most deserve a closer "
+                                 "cost review, and say why.")
+    ui.threshold_chip(ss.threshold)
     ui.approach_key()
-    st.caption(f"An overrun means a final cost more than {config.OVERRUN_THRESHOLD:.0%} "
-               "above the award budget.")
-
-    # -- The alert threshold and its effect on the historical test contracts --
-    st.subheader("1. Choose an alert threshold")
-    threshold = st.slider("Alert a contract when its estimated risk is at least",
-                          min_value=5, max_value=95, value=40, step=5, format="%d%%") / 100
-    if not ss.thresholds_tried or ss.thresholds_tried[-1] != threshold:
-        ss.thresholds_tried.append(threshold)   # log every threshold they try
-
-    y = test["overrun"].to_numpy()
-    st.write(f"What this threshold would have done on **{len(test)} later historical contracts** "
-             f"({int(y.sum())} of which overran):")
-    # Three tiles per approach (caught / missed / false alerts) fit a phone screen.
-    for name, key, colour in [("Historical benchmark", "benchmark_risk", ui.BENCH),
-                              ("Random forest", "rf_risk", ui.RF)]:
-        ui.outcome_tiles(name, colour, counts_at(test[key].to_numpy(), y, threshold))
-
-    # -- The example contracts: one card each (readable on a phone) ------------
-    st.subheader(f"2. Review the {len(shown)} contracts")
-    st.write(f"You have time to review **up to {config.REVIEW_BUDGET}** contracts more closely. "
-             "Tick the ones you would choose and say why.")
-    flagged = [lab for lab in shown["label"] if ss.get(f"flag_{lab}")]
-    budget_used = len(flagged) >= config.REVIEW_BUDGET
-
+    st.caption(f"An overrun means a final cost more than {config.OVERRUN_THRESHOLD:.0%} above the "
+               "award budget. Change the threshold in Insights.")
+    budget_used = len(ss.flags) >= config.REVIEW_BUDGET
     for _, c in shown.iterrows():
         lab = c["label"]
         with st.container(border=True):
+            # Award-stage details only. The real outcome (overran or not) is NOT shown.
+            details = [f"📍 {c['region']}", f"🏗️ {c['procurement_route']}",
+                       f"📐 {c['design_stage_at_award']} design",
+                       f"🪨 {c['ground_risk_rating']} ground risk",
+                       "🔌 Utilities diversions" if str(c['utilities_diversions']) == 'True'
+                       else "🔌 No utilities diversions",
+                       f"⏱️ {c['planned_duration_months']} months", f"💷 {c['value_band']}"]
             st.markdown(ui.contract_card_html(lab, c["scheme_type"], c["award_budget_gbp_m"],
                                               float(c["benchmark_risk"]), float(c["rf_risk"]),
-                                              threshold), unsafe_allow_html=True)
-            # The real outcome (overran or not) is deliberately NOT shown.
-            with st.expander("Contract details"):
-                st.markdown(
-                    f"- Region: {c['region']}\n"
-                    f"- Value band: {c['value_band']}\n"
-                    f"- Procurement route: {c['procurement_route']}\n"
-                    f"- Design stage at award: {c['design_stage_at_award']}\n"
-                    f"- Ground risk: {c['ground_risk_rating']}\n"
-                    f"- Utilities diversions: {'Yes' if str(c['utilities_diversions']) == 'True' else 'No'}\n"
-                    f"- Planned duration: {c['planned_duration_months']} months")
-            # Once the budget is used up, the other tick boxes are disabled.
-            st.checkbox("🚩 Flag for closer review", key=f"flag_{lab}",
-                        disabled=budget_used and lab not in flagged)
-            if lab in flagged:
-                st.text_area(f"Why did you flag {lab}?", key=f"reason_{lab}")
+                                              ss.threshold, details), unsafe_allow_html=True)
+            key = f"flag_{lab}"
+            if key not in ss:
+                ss[key] = lab in ss.flags
+            # Once the review budget is used up, the other tick boxes are disabled.
+            st.checkbox("🚩 Flag for closer review", key=key, on_change=_toggle_flag, args=(lab,),
+                        disabled=budget_used and lab not in ss.flags)
+            if lab in ss.flags:
+                rkey = f"reason_{lab}"
+                if rkey not in ss:
+                    ss[rkey] = ss.reasons.get(lab, "")
+                st.text_area(f"Why did you flag {lab}?", key=rkey, on_change=_save_reason,
+                             args=(lab,))
+    st.progress(len(ss.flags) / config.REVIEW_BUDGET,
+                text=f"🚩 Flagged {len(ss.flags)} of {config.REVIEW_BUDGET}: "
+                     f"{', '.join(ss.flags) if ss.flags else 'none yet'}")
+    submit_button("contracts")
 
-    # -- Submit -------------------------------------------------------------------
-    st.subheader("3. Submit")
-    reasons = {lab: ss.get(f"reason_{lab}", "").strip() for lab in flagged}
-    missing = [lab for lab in flagged if not reasons[lab]]
-    st.progress(len(flagged) / config.REVIEW_BUDGET,
-                text=f"🚩 Flagged {len(flagged)} of {config.REVIEW_BUDGET}: "
-                     f"{', '.join(flagged) if flagged else 'none yet'}")
+
+def insights_tab():
+    ui.screen_title("Insights", "Move the threshold and watch what each engine would have done "
+                                f"on {len(test)} later historical contracts.")
+    if "thr_w" not in ss:
+        ss.thr_w = int(round(ss.threshold * 100))
+    st.slider("Alert a contract when its estimated risk is at least", min_value=5, max_value=95,
+              step=5, format="%d%%", key="thr_w", on_change=_set_threshold)
+    y = test["overrun"].to_numpy()
+    st.caption(f"{int(y.sum())} of these {len(test)} contracts really overran.")
+    for name, key, colour in [("Historical benchmark", "benchmark_risk", ui.BENCH),
+                              ("Random forest", "rf_risk", ui.RF)]:
+        ui.outcome_tiles(name, colour, counts_at(test[key].to_numpy(), y, ss.threshold))
+    ui.approach_key()
+
+
+def profile_tab():
+    mins = (time.time() - ss.start_time) / 60
+    ui.profile_card(ss.pid, [("Participant ID", ss.pid), ("Consent", "Given ✓"),
+                             ("Time in task", f"{mins:.0f} min"),
+                             ("Alert threshold", f"{ss.threshold:.0%}"),
+                             ("Thresholds tried", str(len(ss.thresholds_tried))),
+                             ("Contracts flagged", f"{len(ss.flags)} of {config.REVIEW_BUDGET}")])
+    ui.screen_title("About this study")
+    st.markdown(
+        '<p style="color:#c9d0f2;font-size:.88rem">This app is part of an MSc dissertation '
+        'comparing a random forest with a historical benchmark for predicting cost overruns at '
+        'contract award on road improvement projects in England. Only your participant ID and '
+        'your choices are recorded. No names are collected.</p>', unsafe_allow_html=True)
+
+
+def ready_to_submit():
+    return bool(ss.flags) and all(ss.reasons.get(lab, "").strip() for lab in ss.flags)
+
+
+def submit_button(where):
     if st.button("Submit my choices", type="primary", use_container_width=True,
-                 disabled=not flagged or bool(missing)):
+                 key=f"submit_{where}", disabled=not ready_to_submit()):
         ids = shown.set_index("label")["contract_id"]
+        flagged = list(ss.flags)
         row = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "participant_id": ss.pid,
             "seconds_on_task": round(time.time() - ss.start_time),
-            "threshold_at_submit": threshold,
+            "threshold_at_submit": ss.threshold,
             "thresholds_tried": ";".join(f"{t:.2f}" for t in ss.thresholds_tried),
             "n_threshold_changes": len(ss.thresholds_tried) - 1,
             "flagged_labels": ";".join(flagged),
             "flagged_contract_ids": ";".join(ids[lab] for lab in flagged),
         }
         for i in range(config.REVIEW_BUDGET):
-            row[f"reason_{i + 1}"] = reasons[flagged[i]] if i < len(flagged) else ""
+            row[f"reason_{i + 1}"] = ss.reasons[flagged[i]].strip() if i < len(flagged) else ""
         ss.save_warnings = save_decision(row)
         ss.stage = "done"
         st.rerun()
-    if missing:
-        st.caption("Add a short reason for each flagged contract to submit.")
+
+
+def participant_view():
+    ss.setdefault("threshold", 0.40)
+    ss.setdefault("flags", [])
+    ss.setdefault("reasons", {})
+    if not ss.thresholds_tried:
+        ss.thresholds_tried.append(ss.threshold)
+
+    if ss.stage == "start":
+        onboarding()
+        return
+
+    if ss.stage == "done":
+        ui.top_bar(ss.pid[:3])
+        st.balloons()
+        ui.done_screen()
+        for w in ss.get("save_warnings", []):
+            st.warning(w + " Please tell the researcher.")
+        if st.button("Start a new participant", use_container_width=True):
+            for k in list(ss.keys()):
+                if k != "splashed":
+                    del ss[k]
+            st.rerun()
+        return
+
+    ui.top_bar(ss.pid[:3])
+    ss.setdefault("nav", TABS[0])
+    tab = ss.nav
+    if ss.get("last_tab") != tab:          # new screen: start at the top
+        ss.last_tab = tab
+        ui.scroll_to_top()
+    {TABS[0]: home_tab, TABS[1]: contracts_tab, TABS[2]: insights_tab, TABS[3]: profile_tab}[tab]()
+    st.radio("Navigation", TABS, key="nav", horizontal=True, label_visibility="collapsed")
 
 
 # ==================================================================== RESEARCHER
 def researcher_view():
-    ui.hero("Researcher view", "RQ1 and RQ2 results, explainability and participant decisions")
+    ui.mini_header("Researcher console", "RQ1 and RQ2 results, explainability and participant decisions")
     expected = researcher_password()
     if not expected:
         st.error("No researcher password set. Add RESEARCHER_PASSWORD to Streamlit secrets "
@@ -319,3 +402,4 @@ if view == "researcher":
     researcher_view()
 else:
     participant_view()
+ui.footer()
