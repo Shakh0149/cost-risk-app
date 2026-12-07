@@ -48,6 +48,7 @@ APP_CONTRACTS_CSV = "outputs/app_contracts.csv"   # the 10 shown in the app
 EVALUATION_JSON = "outputs/evaluation.json"       # RQ1/RQ2 results
 CALIBRATION_CSV = "outputs/calibration.csv"       # predicted vs actual overrun rate
 SENSITIVITY_CSV = "outputs/sensitivity.csv"       # results under other settings
+IMPORTANCE_CSV = "outputs/feature_importance.csv"  # what drives the forest
 DATA_CHECK_MD = "outputs/data_check.md"           # report from check_data.py
 DECISIONS_LOG_CSV = "logs/participant_decisions.csv"
 

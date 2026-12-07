@@ -21,6 +21,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from scipy.stats import binomtest
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+from sklearn.inspection import permutation_importance
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
@@ -199,6 +200,20 @@ def calibration_table(y, scores, bins=(0, .1, .2, .3, .4, .5, .6, 1.0001)):
                  actual_overrun_rate=("y", "mean")).reset_index()
 
 
+def feature_importance(fitted, test):
+    """Explainability: which award-stage fields does the forest rely on?
+    Permutation importance shuffles one field at a time on the TEST contracts
+    and measures how much the AUC drops. A big drop means the forest leans on
+    that field; near zero (or negative) means it adds nothing. Whole fields are
+    shuffled (not single one-hot columns), so the answer is per field."""
+    X = test[CATEGORICAL + NUMERIC]
+    r = permutation_importance(fitted, X, test["overrun"], scoring="roc_auc",
+                               n_repeats=30, random_state=config.RANDOM_SEED, n_jobs=-1)
+    return (pd.DataFrame({"field": X.columns, "auc_drop_mean": r.importances_mean,
+                          "auc_drop_sd": r.importances_std})
+            .sort_values("auc_drop_mean", ascending=False))
+
+
 # ------------------------------------------------------------------ 7. Run all
 def main():
     df = load_contracts()
@@ -243,6 +258,7 @@ def main():
     results["rq2_significance"] = mcnemar_caught(
         y_test, alerts["benchmark"], alerts["random_forest"])
     pd.concat(calib).to_csv(config.CALIBRATION_CSV, index=False)
+    feature_importance(search.best_estimator_, test).to_csv(config.IMPORTANCE_CSV, index=False)
 
     test.to_csv(config.TEST_SCORES_CSV, index=False)
     pick_app_contracts(test).to_csv(config.APP_CONTRACTS_CSV, index=False)

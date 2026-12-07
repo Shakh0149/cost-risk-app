@@ -260,6 +260,15 @@ def researcher_view():
             with st.expander("Calibration table: predicted vs actual overrun rate"):
                 st.dataframe(cal, hide_index=True, use_container_width=True)
 
+    if os.path.exists(config.IMPORTANCE_CSV):
+        st.subheader("What drives the random forest?")
+        imp = pd.read_csv(config.IMPORTANCE_CSV)
+        st.write("Permutation importance on the test contracts: how much the forest's AUC "
+                 "drops when one award-stage field is shuffled. Bigger = the forest relies "
+                 "on it more; around 0 = no help.")
+        st.bar_chart(imp.set_index("field")["auc_drop_mean"], horizontal=True,
+                     x_label="Drop in AUC", y_label="")
+
     st.subheader("Participant decisions")
     if os.path.exists(config.DECISIONS_LOG_CSV):
         log = pd.read_csv(config.DECISIONS_LOG_CSV)
