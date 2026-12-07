@@ -18,6 +18,7 @@ road improvement projects in England: random forest versus a historical benchmar
 | `analyse_decisions.py` | Summarises the participant log for RQ3: whose top-3 contracts people followed (forest or benchmark), threshold use, time on task, and common words in reasons. |
 | `make_dummy_participants.py` | **SYNTHETIC test data only.** Makes 30 dummy participants (`DUMMY-01` to `DUMMY-30`) in the app's log format and 6 dummy interview transcripts, in `data/dummy/`. |
 | `app.py` | The Streamlit app participants use (phone-first layout), plus a password-protected researcher view. |
+| `ui.py` | Colours, contract cards and charts. Blue = historical benchmark, orange = random forest, aqua = logistic regression; green / red / amber = caught / missed / false alert, always with an icon and a word so colour is never the only cue. |
 | `decision_log.py` | Saves each participant's decisions locally and, if set up, permanently to a private GitHub repository. |
 | `tests/` | Automated checks (run `pytest`): no data leakage, correct split, benchmark, matched threshold, statistics, decision log and a full run-through of the app. |
 | `.streamlit/config.toml` | Hides Streamlit's developer menu from participants and sets the colour. |
