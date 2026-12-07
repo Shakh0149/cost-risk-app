@@ -119,7 +119,7 @@ need app-store or test-build distribution for 30 people and would not change wha
    would at award.
 4. **Decision:** a "Flag for closer review" tick box on each card. Once 3 are ticked the others
    are disabled (a limited review budget), and each flagged card asks for a reason.
-5. **Log:** one row per participant in `logs/participant_decisions.csv`: time, ID, seconds on task,
+5. **Log:** one row per participant, saved by `decision_log.py` (see section 15): time, ID, seconds on task,
    final threshold, every threshold tried, flagged contracts and reasons. You can then compare
    their choices with what they say in interview (RQ3).
 6. **Researcher view:** reached by adding `?view=researcher` to the address, so participants never
@@ -128,13 +128,104 @@ need app-store or test-build distribution for 30 people and would not change wha
 
 No participant data goes into the model. The model is fixed before testing starts.
 
-## 11. Limitations to acknowledge
+## 11. Data readiness check (`check_data.py`)
+
+Run this the moment a real data file arrives. It answers the week 2 go/no-go question from the
+poster without you having to open the file:
+
+- **Columns:** are the fields the model needs present and readable?
+- **Leakage:** any extra column whose name suggests it was known only after award (final,
+  actual, outturn, variation, claim, delay...) is flagged so it is never used as an input.
+- **Usable rows:** rows with no award date, no award budget or no final cost (unfinished
+  contracts) are counted and dropped; duplicates and extreme cost growth (possible £ vs £m
+  errors) are flagged.
+- **Counts:** contracts and overruns overall and either side of the split year.
+- **Decision:** **Plan A** with at least 150 contracts and 40 overruns (full test), **Plan B**
+  if fewer (exploratory, wide uncertainty), **Plan C** if no usable overrun data (revise scope
+  with your supervisor). The limits are in `config.py`.
+
+*Viva point:* the go/no-go rule was set **before** seeing the data, which protects against
+choosing the analysis to suit the results.
+
+## 12. How sure are we? (`bootstrap_auc`, `mcnemar_caught`, `calibration_table`)
+
+A single AUC on about 136 contracts could easily change with a different sample, so three
+checks are added:
+
+- **Bootstrap 95% confidence intervals (RQ1).** The test contracts are re-drawn with
+  replacement 2,000 times and the AUCs recomputed each time. The middle 95% of results is
+  the interval. Overruns and on-budget contracts are re-drawn separately so each resample has
+  both. The key number is the interval for the **difference** (forest minus benchmark): if it
+  includes 0, the data cannot say which is better.
+- **Exact McNemar test (RQ2).** At the matched false-alert rate, only the overruns that **one**
+  approach caught and the other missed tell us anything. If both approaches were equally good,
+  each of those would be a coin flip, so a binomial test gives the p-value.
+- **Calibration.** Participants see risks as percentages, so "30%" should mean roughly 3 in 10
+  such contracts overrun. The **Brier score** (average squared gap between predicted risk and
+  what happened, lower is better) and a table of predicted vs actual rates check this.
+
+Sample-data results (synthetic): AUC difference +0.017, 95% CI
+-0.051 to +0.088; 7 overruns caught only by
+the forest, 2 only by the benchmark, McNemar p = 0.18. So on this data the forest's lead is
+**not** statistically significant.
+
+*Viva point:* report this honestly. "No significant difference" is a valid answer to RQ1 and
+RQ2, and the qualitative strand (RQ3) still tells you whether professionals find the tool useful.
+
+## 13. Sensitivity checks (`sensitivity.py`)
+
+Re-runs the full comparison changing **one** setting at a time: overrun at 5% and 20%, split
+year one earlier and one later, benchmark grouped by scheme type only, and a 10% matched
+false-alert rate. It also adds a **logistic regression**, a simpler statistical model, as a
+third approach. Results go to `outputs/sensitivity.csv`; the main results are not changed.
+
+On the sample data the forest's lead is not stable (it trails the benchmark at a 5% overrun
+definition), and logistic regression matches or beats it in most scenarios.
+
+*Viva point:* if the conclusion flips under reasonable alternative choices, it is fragile and
+should be stated cautiously. If logistic regression does as well as the forest, the forest's
+extra complexity is not justified on this data.
+
+## 14. Explainability (`feature_importance`)
+
+**Permutation importance:** shuffle one award-stage field at a time on the test contracts and
+measure how much the forest's AUC drops. A large drop means the forest relies on that field.
+Whole fields are shuffled, not individual one-hot columns, so the answer is per field (e.g.
+"design stage at award"). Shown as a bar chart in the researcher view and saved to
+`outputs/feature_importance.csv`. It is shown to you, not to participants, so the task they
+complete stays as described in the proposal.
+
+*Viva point:* this links to the explainability literature in your plan (Chen 2025; Alazawy 2025)
+and helps you discuss **why** the forest disagrees with the benchmark on particular contracts.
+Note it shows what the model uses, not what causes overruns.
+
+## 15. A permanent decision log (`decision_log.py`)
+
+Streamlit Community Cloud deletes files on restart, so each submission is saved twice: to the
+local CSV and, if set up, as a new commit to a CSV in a **private** GitHub repository (setup in
+README.md). If two people submit at the same moment GitHub rejects one write; the code re-reads
+the file and tries again so nothing is lost. If the online save fails, the local copy is still
+written and the participant is asked to tell you.
+
+*Viva point:* only participant IDs and task choices are stored, never names, matching your ethics
+statement. The token can only reach that one repository.
+
+## 16. Automated tests (`tests/`, run `pytest`)
+
+17 tests check, among other things, that no outcome field is a model input, that the
+training contracts all come before the test contracts, that the matched threshold never
+exceeds the false-alert rate, that the decision log survives a write clash and a network
+failure, and that a participant can complete the whole task in the real app.
+
+## 17. Limitations to acknowledge
 
 - Synthetic data until real records are obtained.
-- The benchmark is deliberately simple. Another reasonable benchmark (e.g. overall rate, or a
-  logistic regression) could be added as a sensitivity check.
-- The decision log on Streamlit Community Cloud is temporary, so download it after each session.
-- Random forest probabilities are not formally calibrated.
+- The benchmark is deliberately simple; section 13 checks a simpler grouping and a logistic
+  regression.
+- The local decision log on Streamlit Community Cloud is temporary; set up the permanent copy
+  (section 15) before testing.
+- Random forest probabilities are checked for calibration (section 12) but not re-calibrated.
+- Small test sets give wide confidence intervals; a non-significant result is likely.
 
 ## AI acknowledgement
 

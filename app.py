@@ -27,6 +27,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+from decision_log import load_log, remote_enabled, save_decision
 
 st.set_page_config(page_title="Cost-risk review", page_icon="🛣️", layout="centered")  # one narrow column suits phones
 
@@ -60,14 +61,6 @@ def counts_at(scores, y, threshold):
     return {"caught": int(np.sum(alert & (y == 1))),
             "missed": int(np.sum(~alert & (y == 1))),
             "false_alerts": int(np.sum(alert & (y == 0)))}
-
-
-def save_decision(row):
-    """Append one participant's decision as a new line of the CSV log."""
-    os.makedirs(os.path.dirname(config.DECISIONS_LOG_CSV), exist_ok=True)
-    new_file = not os.path.exists(config.DECISIONS_LOG_CSV)
-    pd.DataFrame([row]).to_csv(config.DECISIONS_LOG_CSV, mode="a",
-                               header=new_file, index=False)
 
 
 def researcher_password():
@@ -110,6 +103,8 @@ def participant_view():
     # ---- Stage 3: finished --------------------------------------------------
     if ss.stage == "done":
         st.success("Your choices have been saved. Thank you. Please return to the interview.")
+        for w in ss.get("save_warnings", []):
+            st.warning(w + " Please tell the researcher.")
         if st.button("Start a new participant"):
             for k in list(ss.keys()):
                 del ss[k]
@@ -198,7 +193,7 @@ def participant_view():
         }
         for i in range(config.REVIEW_BUDGET):
             row[f"reason_{i + 1}"] = reasons[flagged[i]] if i < len(flagged) else ""
-        save_decision(row)
+        ss.save_warnings = save_decision(row)
         ss.stage = "done"
         st.rerun()
     if missing:
@@ -270,8 +265,11 @@ def researcher_view():
                      x_label="Drop in AUC", y_label="")
 
     st.subheader("Participant decisions")
-    if os.path.exists(config.DECISIONS_LOG_CSV):
-        log = pd.read_csv(config.DECISIONS_LOG_CSV)
+    st.caption("Permanent copy: private GitHub repository." if remote_enabled() else
+               "Only a temporary local copy is kept. Download the log after every session, "
+               "or set up the permanent copy (README.md).")
+    log = load_log()
+    if log is not None:
         st.write(f"{len(log)} submissions so far.")
         st.dataframe(log, hide_index=True, use_container_width=True)
         st.download_button("Download decision log (CSV)", log.to_csv(index=False),
