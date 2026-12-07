@@ -27,6 +27,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+from decision_log import load_log, remote_enabled, save_decision
 
 st.set_page_config(page_title="Cost-risk review", page_icon="🛣️", layout="centered")  # one narrow column suits phones
 
@@ -60,14 +61,6 @@ def counts_at(scores, y, threshold):
     return {"caught": int(np.sum(alert & (y == 1))),
             "missed": int(np.sum(~alert & (y == 1))),
             "false_alerts": int(np.sum(alert & (y == 0)))}
-
-
-def save_decision(row):
-    """Append one participant's decision as a new line of the CSV log."""
-    os.makedirs(os.path.dirname(config.DECISIONS_LOG_CSV), exist_ok=True)
-    new_file = not os.path.exists(config.DECISIONS_LOG_CSV)
-    pd.DataFrame([row]).to_csv(config.DECISIONS_LOG_CSV, mode="a",
-                               header=new_file, index=False)
 
 
 def researcher_password():
@@ -110,6 +103,8 @@ def participant_view():
     # ---- Stage 3: finished --------------------------------------------------
     if ss.stage == "done":
         st.success("Your choices have been saved. Thank you. Please return to the interview.")
+        for w in ss.get("save_warnings", []):
+            st.warning(w + " Please tell the researcher.")
         if st.button("Start a new participant"):
             for k in list(ss.keys()):
                 del ss[k]
@@ -198,7 +193,7 @@ def participant_view():
         }
         for i in range(config.REVIEW_BUDGET):
             row[f"reason_{i + 1}"] = reasons[flagged[i]] if i < len(flagged) else ""
-        save_decision(row)
+        ss.save_warnings = save_decision(row)
         ss.stage = "done"
         st.rerun()
     if missing:
@@ -234,9 +229,52 @@ def researcher_view():
                      "Actual false-alert rate": f"{m['false_alert_rate']:.0%}"})
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
 
+    # -- How sure are we? (added by model.py; older outputs may not have it) --
+    u, sig = evaluation.get("rq1_uncertainty"), evaluation.get("rq2_significance")
+    if u and sig:
+        lo, hi = u["auc_difference_95ci"]
+        st.markdown(
+            f"**RQ1 uncertainty.** Benchmark AUC 95% CI "
+            f"{u['benchmark_auc_95ci'][0]:.2f} to {u['benchmark_auc_95ci'][1]:.2f}; "
+            f"random forest {u['random_forest_auc_95ci'][0]:.2f} to "
+            f"{u['random_forest_auc_95ci'][1]:.2f}. Difference (forest minus benchmark) "
+            f"{u['auc_difference']:+.3f}, 95% CI {lo:+.3f} to {hi:+.3f}"
+            + (" — includes 0, so the test data cannot separate the two."
+               if lo <= 0 <= hi else "."))
+        st.markdown(
+            f"**RQ2 significance.** At the matched false-alert rate, "
+            f"{sig['overruns_caught_only_by_rf']} overruns were caught only by the forest and "
+            f"{sig['overruns_caught_only_by_benchmark']} only by the benchmark "
+            f"(exact McNemar p = {sig['mcnemar_exact_p']:.3f}).")
+        st.markdown(
+            f"**Calibration (Brier score, lower is better).** Benchmark "
+            f"{evaluation['benchmark']['brier_score']:.3f}, random forest "
+            f"{evaluation['random_forest']['brier_score']:.3f}.")
+        if os.path.exists(config.CALIBRATION_CSV):
+            cal = pd.read_csv(config.CALIBRATION_CSV)
+            with st.expander("Calibration table: predicted vs actual overrun rate"):
+                st.dataframe(cal, hide_index=True, use_container_width=True)
+
+    if os.path.exists(config.IMPORTANCE_CSV):
+        st.subheader("What drives the random forest?")
+        imp = pd.read_csv(config.IMPORTANCE_CSV)
+        st.write("Permutation importance on the test contracts: how much the forest's AUC "
+                 "drops when one award-stage field is shuffled. Bigger = the forest relies "
+                 "on it more; around 0 = no help.")
+        st.bar_chart(imp.set_index("field")["auc_drop_mean"], horizontal=True,
+                     x_label="Drop in AUC", y_label="")
+
     st.subheader("Participant decisions")
-    if os.path.exists(config.DECISIONS_LOG_CSV):
-        log = pd.read_csv(config.DECISIONS_LOG_CSV)
+    st.caption("Permanent copy: private GitHub repository." if remote_enabled() else
+               "Only a temporary local copy is kept. Download the log after every session, "
+               "or set up the permanent copy (README.md).")
+    log = load_log()
+    dummy_path = "data/dummy/dummy_participant_decisions.csv"
+    if os.path.exists(dummy_path) and st.checkbox(
+            "Preview with dummy participants (SYNTHETIC test data, not real)"):
+        st.error("Showing SYNTHETIC dummy participants made up for testing. Do not report.")
+        log = pd.read_csv(dummy_path)
+    if log is not None:
         st.write(f"{len(log)} submissions so far.")
         st.dataframe(log, hide_index=True, use_container_width=True)
         st.download_button("Download decision log (CSV)", log.to_csv(index=False),

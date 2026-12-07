@@ -23,6 +23,14 @@ BENCHMARK_GROUP = ["scheme_type", "value_band"]
 # 0.20 = each approach may wrongly flag up to 20% of the non-overrun contracts.
 MATCHED_FALSE_ALERT_RATE = 0.20
 
+# --- Week 2 data go/no-go (poster: Plan A / B / C) ---------------------------
+# Plan A (full test) needs at least this many usable contracts AND overruns.
+GO_MIN_CONTRACTS = 150
+GO_MIN_OVERRUNS = 40
+# Below this many overruns in the later (test) contracts, RQ1/RQ2 results will
+# be too uncertain to compare the two approaches with any confidence.
+MIN_TEST_OVERRUNS = 15
+
 # --- Prototype test settings (Section 11) ------------------------------------
 
 N_APP_CONTRACTS = 10   # example contracts each participant reviews
@@ -38,6 +46,12 @@ USING_SYNTHETIC_DATA = True   # set to False when CONTRACTS_CSV is real data
 TEST_SCORES_CSV = "outputs/test_scores.csv"       # every test contract + both risks
 APP_CONTRACTS_CSV = "outputs/app_contracts.csv"   # the 10 shown in the app
 EVALUATION_JSON = "outputs/evaluation.json"       # RQ1/RQ2 results
+CALIBRATION_CSV = "outputs/calibration.csv"       # predicted vs actual overrun rate
+SENSITIVITY_CSV = "outputs/sensitivity.csv"       # results under other settings
+IMPORTANCE_CSV = "outputs/feature_importance.csv"  # what drives the forest
+DATA_CHECK_MD = "outputs/data_check.md"           # report from check_data.py
 DECISIONS_LOG_CSV = "logs/participant_decisions.csv"
+
+N_BOOTSTRAP = 2000  # resamples for the 95% confidence intervals (RQ1)
 
 RANDOM_SEED = 42  # fixed so results are reproducible

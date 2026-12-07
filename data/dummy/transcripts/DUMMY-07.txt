@@ -1,0 +1,20 @@
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.
+
+Interview transcript: DUMMY-07 (synthetic, about 5 minutes)
+
+Interviewer: What did you think the tool was for?
+DUMMY-07: Helping a cost team decide where to look first when there are too many contracts to check properly.
+
+Interviewer: How useful were the two risk estimates?
+DUMMY-07: When they agreed I felt confident. When they disagreed, like on Contract F, that was the interesting one to look at.
+
+Interviewer: Was the app easy to use?
+DUMMY-07: Yes. Being limited to three made me actually think about it.
+
+Interviewer: How did you choose the alert threshold?
+DUMMY-07: I lowered it because missing an overrun costs more than an extra review.
+
+Interviewer: Would you use something like this at work? What would stop you?
+DUMMY-07: Yes, at tender review stage. The data quality on our side would be the problem, not the tool.
+
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.

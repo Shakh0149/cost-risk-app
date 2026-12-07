@@ -1,0 +1,20 @@
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.
+
+Interview transcript: DUMMY-03 (synthetic, about 5 minutes)
+
+Interviewer: What did you think the tool was for?
+DUMMY-03: A second opinion, really. I looked at the risk numbers but mostly I looked at the contract details.
+
+Interviewer: How useful were the two risk estimates?
+DUMMY-03: Useful as a prompt, but neither told me why. Contract D had high ground risk and both scores were low, which made me doubt them.
+
+Interviewer: Was the app easy to use?
+DUMMY-03: Fine. I'd want the details open by default rather than hidden in a drop-down.
+
+Interviewer: How did you choose the alert threshold?
+DUMMY-03: I tried a few, but honestly the threshold didn't change which ones I picked.
+
+Interviewer: Would you use something like this at work? What would stop you?
+DUMMY-03: Only alongside engineering judgement. Commercial people would want to see the reasons, not just a percentage.
+
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.
