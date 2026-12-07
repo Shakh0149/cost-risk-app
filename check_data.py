@@ -133,10 +133,10 @@ def check(path):
                         "can be trained.")
 
     # ---- 4. Decision --------------------------------------------------------
-    if n >= config.GO_MIN_CONTRACTS and k >= config.GO_MIN_OVERRUNS and not problems:
+    if n >= config.GO_MIN_CONTRACTS and k >= config.GO_MIN_OVERRUNS:
         plan = "A"
         why = "enough contracts and overruns for the full random forest vs benchmark test."
-    elif n > 0 and k > 0 and not problems:
+    elif n > 0 and k > 0:
         plan = "B"
         why = (f"fewer than {config.GO_MIN_CONTRACTS} contracts or "
                f"{config.GO_MIN_OVERRUNS} overruns. Run the pipeline as an exploratory "
@@ -146,6 +146,7 @@ def check(path):
         why = "no usable overrun data. Agree a revised scope with your supervisor."
 
     if problems:
+        why += " Fix the problems below before running model.py."
         out += ["", "## Problems (must fix)", *[f"- {p}" for p in problems]]
     if warnings:
         out += ["", "## Warnings (check)", *[f"- {w}" for w in warnings]]
