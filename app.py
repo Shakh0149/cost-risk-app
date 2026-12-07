@@ -269,6 +269,11 @@ def researcher_view():
                "Only a temporary local copy is kept. Download the log after every session, "
                "or set up the permanent copy (README.md).")
     log = load_log()
+    dummy_path = "data/dummy/dummy_participant_decisions.csv"
+    if os.path.exists(dummy_path) and st.checkbox(
+            "Preview with dummy participants (SYNTHETIC test data, not real)"):
+        st.error("Showing SYNTHETIC dummy participants made up for testing. Do not report.")
+        log = pd.read_csv(dummy_path)
     if log is not None:
         st.write(f"{len(log)} submissions so far.")
         st.dataframe(log, hide_index=True, use_container_width=True)

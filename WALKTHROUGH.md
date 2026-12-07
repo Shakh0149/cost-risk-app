@@ -212,10 +212,22 @@ statement. The token can only reach that one repository.
 
 ## 16. Automated tests (`tests/`, run `pytest`)
 
-17 tests check, among other things, that no outcome field is a model input, that the
+19 tests check, among other things, that no outcome field is a model input, that the
 training contracts all come before the test contracts, that the matched threshold never
 exceeds the false-alert rate, that the decision log survives a write clash and a network
 failure, and that a participant can complete the whole task in the real app.
+
+## 16a. Dummy participants and the decision analysis
+
+`make_dummy_participants.py` invents 30 participants with four decision styles (follows the
+forest, follows the benchmark, own judgement, mixed) and 6 short interview transcripts. They are
+**synthetic, for testing and practice only**. `analyse_decisions.py` then works out, for each
+participant, how many of their three flags matched the forest's top 3 and the benchmark's top 3.
+With real participants, compare that with what they say in interview (RQ3): someone who says they
+"don't trust the model" but flagged its top 3 is an interesting case to discuss.
+
+*Viva point:* you tested the analysis on dummy data before collecting real data, so the analysis
+was fixed in advance. Say clearly that no dummy data appears in your results.
 
 ## 17. Limitations to acknowledge
 

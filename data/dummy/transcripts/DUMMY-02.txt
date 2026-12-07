@@ -1,0 +1,20 @@
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.
+
+Interview transcript: DUMMY-02 (synthetic, about 5 minutes)
+
+Interviewer: What did you think the tool was for?
+DUMMY-02: Spotting risky schemes, I suppose. Though we already have a feel for which scheme types run over.
+
+Interviewer: How useful were the two risk estimates?
+DUMMY-02: I trusted the benchmark more because I can see where it comes from. The model number I couldn't really check.
+
+Interviewer: Was the app easy to use?
+DUMMY-02: Easy enough. I didn't really understand the caught and missed table at first.
+
+Interviewer: How did you choose the alert threshold?
+DUMMY-02: I left it where it was mostly. I wasn't sure what a good number was.
+
+Interviewer: Would you use something like this at work? What would stop you?
+DUMMY-02: Maybe for reporting. I'd worry about being blamed if I ignored a high score and it overran.
+
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.

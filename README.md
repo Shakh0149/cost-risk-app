@@ -15,6 +15,8 @@ road improvement projects in England: random forest versus a historical benchmar
 | `make_sample_data.py` | Creates 420 synthetic contracts in `data/contracts_sample.csv`. |
 | `model.py` | Builds the benchmark and random forest, evaluates them on later contracts (RQ1, RQ2) with confidence intervals, a McNemar test, calibration and feature importance, and writes the files the app needs to `outputs/`. |
 | `sensitivity.py` | Re-runs the comparison under other reasonable settings (5% and 20% overrun, other split years, simpler benchmark, 10% false-alert rate) and adds a logistic regression. Writes `outputs/sensitivity.csv`. |
+| `analyse_decisions.py` | Summarises the participant log for RQ3: whose top-3 contracts people followed (forest or benchmark), threshold use, time on task, and common words in reasons. |
+| `make_dummy_participants.py` | **SYNTHETIC test data only.** Makes 30 dummy participants (`DUMMY-01` to `DUMMY-30`) in the app's log format and 6 dummy interview transcripts, in `data/dummy/`. |
 | `app.py` | The Streamlit app participants use (phone-first layout), plus a password-protected researcher view. |
 | `decision_log.py` | Saves each participant's decisions locally and, if set up, permanently to a private GitHub repository. |
 | `tests/` | Automated checks (run `pytest`): no data leakage, correct split, benchmark, matched threshold, statistics, decision log and a full run-through of the app. |
@@ -84,6 +86,25 @@ retention period ends, as stated in your ethics application.
 
 **Never upload real or confidential contract data to a public repository.** For real data, run
 the app on your own laptop during sessions, or check your university's data rules first.
+
+## Dummy participants (testing and practice only)
+
+> **⚠️ The dummy participants and transcripts are made up by a script. They must never appear in
+> your dissertation results, appendices, poster or viva as if they were real. Reporting them as
+> findings would be research misconduct.**
+
+They let you test everything before real participants exist:
+
+```
+python make_dummy_participants.py
+python analyse_decisions.py data/dummy/dummy_participant_decisions.csv
+```
+
+- In the researcher view, tick **Preview with dummy participants** to see the log screen filled in.
+- Use the transcripts in `data/dummy/transcripts/` to practise coding and building themes.
+- Every ID starts with `DUMMY-`, every transcript starts and ends with a SYNTHETIC banner, and the
+  dummy analysis is saved in `data/dummy/`, never in `outputs/`, so it cannot mix with real data.
+- Real participant decisions go to `logs/` (and the private log repository) only.
 
 ## Using real data later
 

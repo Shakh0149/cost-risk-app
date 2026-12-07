@@ -106,3 +106,25 @@ def test_data_check_flags_leaky_columns_and_small_files(tmp_path):
 def test_data_check_missing_file_is_plan_c():
     _, plan = check_data.check("does/not/exist.csv")
     assert plan == "C"
+
+
+def test_dummy_participants_are_clearly_synthetic():
+    import make_dummy_participants as mdp
+    mdp.main()
+    log = pd.read_csv(mdp.LOG)
+    assert len(log) == mdp.N
+    assert log["participant_id"].str.startswith("DUMMY-").all()
+    # Same columns as the real app log, so the analysis can be tested on it.
+    assert {"participant_id", "flagged_labels", "thresholds_tried", "reason_1"} <= set(log.columns)
+    assert (log["flagged_labels"].str.count(";") + 1 == config.REVIEW_BUDGET).all()
+    import glob
+    for f in glob.glob("data/dummy/transcripts/*.txt"):
+        assert open(f).read().startswith("SYNTHETIC")
+
+
+def test_analysis_runs_on_dummy_log():
+    import analyse_decisions as ad
+    log = pd.read_csv("data/dummy/dummy_participant_decisions.csv")
+    table, top_rf, top_bm = ad.summarise(log, pd.read_csv(config.APP_CONTRACTS_CSV))
+    assert len(table) == len(log) and len(top_rf) == config.REVIEW_BUDGET
+    assert table["overlap_with_forest_top3"].between(0, 3).all()

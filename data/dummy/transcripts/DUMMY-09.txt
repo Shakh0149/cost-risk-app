@@ -1,0 +1,20 @@
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.
+
+Interview transcript: DUMMY-09 (synthetic, about 5 minutes)
+
+Interviewer: What did you think the tool was for?
+DUMMY-09: It gives you an early warning on which contracts are likely to go over, so you know where to spend review time.
+
+Interviewer: How useful were the two risk estimates?
+DUMMY-09: The model one was more useful because it changed contract by contract. The benchmark was the same for every smart motorway.
+
+Interviewer: Was the app easy to use?
+DUMMY-09: Very easy, I did it on my phone on the train. The slider was quite fun.
+
+Interviewer: How did you choose the alert threshold?
+DUMMY-09: I moved it until the model caught more overruns without too many false alerts. About 35 felt right.
+
+Interviewer: Would you use something like this at work? What would stop you?
+DUMMY-09: Yes, if it was in our normal systems. I'd need to know what data it was trained on.
+
+SYNTHETIC TEST DATA - made up by a script, not a real participant. Do not report.
