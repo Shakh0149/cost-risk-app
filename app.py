@@ -2,12 +2,16 @@
 app.py - the cost-risk review app (proposal Sections 4 and 11, supports RQ3).
 
 Participants:
-  1. enter their participant ID and confirm consent,
+  0. read the research ethics and consent screen (consent.py) and tick both
+     consent boxes; nothing else in the app is reachable until they do,
+  1. enter their participant ID,
   2. compare the random forest and benchmark risk for 10 example contracts,
   3. move the alert threshold and see caught / missed overruns and false alerts
      on the historical test contracts,
   4. flag up to 3 contracts for closer cost review, giving a reason for each.
-Their choices are saved to logs/participant_decisions.csv.
+Their choices are saved to logs/participant_decisions.csv (only on Submit).
+  5. see a thank-you and debrief screen, with an option to end the session
+     and clear everything they entered from the browser session.
 
 The layout is designed for phones first (one column, one card per contract)
 and also works on a laptop. Participants just open the link; nothing to install.
@@ -27,6 +31,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+import consent
 import ui
 from decision_log import load_log, remote_enabled, save_decision
 
@@ -73,7 +78,7 @@ def researcher_password():
 # --------------------------------------------------------- Session state
 # st.session_state remembers values between clicks for one participant.
 ss = st.session_state
-ss.setdefault("stage", "start")           # start -> task -> done
+ss.setdefault("stage", "consent")         # consent -> start -> task -> done (or declined)
 ss.setdefault("thresholds_tried", [])
 
 # The researcher view is reached at <app address>?view=researcher
@@ -119,10 +124,9 @@ def onboarding():
         ui.splash()
         ss.splashed = True
     ui.landing(len(test), len(shown))
+    # Consent was already given on the consent screen, so it is not asked again here.
     pid = st.text_input("Participant ID (for example P07)").strip().upper()
-    consent = st.checkbox("I have read the participant information sheet and I consent "
-                          "to my choices in this task being recorded for the study.")
-    if st.button("Start reviewing  →", use_container_width=True, disabled=not (pid and consent)):
+    if st.button("Start reviewing  →", use_container_width=True, disabled=not pid):
         ss.pid = pid
         ss.start_time = time.time()
         ss.stage = "task"
@@ -217,7 +221,13 @@ def profile_tab():
         '<p style="color:#c9d0f2;font-size:.88rem">This app is part of an MSc dissertation '
         'comparing a random forest with a historical benchmark for predicting cost overruns at '
         'contract award on road improvement projects in England. Only your participant ID and '
-        'your choices are recorded. No names are collected.</p>', unsafe_allow_html=True)
+        'your choices are recorded, and only when you press Submit. No names are '
+        'collected.</p>', unsafe_allow_html=True)
+    ui.screen_title("Stop taking part")
+    st.caption("You can stop at any time without giving a reason. Ending now records nothing "
+               "from this session.")
+    if st.button("End session without submitting", use_container_width=True, key="end_early"):
+        end_session(stage="ended")
 
 
 def ready_to_submit():
@@ -246,7 +256,43 @@ def submit_button(where):
         st.rerun()
 
 
+def end_session(stage="consent"):
+    """Clear every temporary input (participant ID, threshold, flags, reasons,
+    consent ticks) from this browser session. Already-submitted choices are not
+    affected: they are research data, handled as the information sheet says."""
+    for k in list(ss.keys()):
+        if k != "splashed":
+            del ss[k]
+    ss.stage = stage
+    st.rerun()
+
+
 def participant_view():
+    consent.inject_css()
+    if ss.stage != "task" and ss.get("top_for") != ss.stage:   # new screen opens at the top
+        ss.top_for = ss.stage
+        ui.scroll_to_top()
+    if ss.stage == "consent":
+        choice = consent.consent_screen()
+        if choice == "consent":
+            ss.stage = "start"
+            st.rerun()
+        elif choice == "decline":
+            end_session(stage="declined")
+        return
+
+    if ss.stage == "declined":
+        if consent.declined_screen():
+            end_session()
+        return
+
+    if ss.stage == "ended":           # left early from the Profile tab
+        consent.debrief(submitted=False)
+        if st.button("Return to the welcome screen", use_container_width=True):
+            end_session()
+        return
+
+
     ss.setdefault("threshold", 0.40)
     ss.setdefault("flags", [])
     ss.setdefault("reasons", {})
@@ -259,15 +305,16 @@ def participant_view():
 
     if ss.stage == "done":
         ui.top_bar(ss.pid[:3])
-        st.balloons()
+        if not ss.get("celebrated"):
+            st.balloons()
+            ss.celebrated = True
         ui.done_screen()
         for w in ss.get("save_warnings", []):
             st.warning(w + " Please tell the researcher.")
-        if st.button("Start a new participant", use_container_width=True):
-            for k in list(ss.keys()):
-                if k != "splashed":
-                    del ss[k]
-            st.rerun()
+        consent.debrief(submitted=True)
+        if st.button("End session and clear my inputs", type="primary",
+                     use_container_width=True, key="end_session"):
+            end_session()
         return
 
     ui.top_bar(ss.pid[:3])

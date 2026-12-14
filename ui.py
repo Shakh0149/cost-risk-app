@@ -509,13 +509,13 @@ def done_screen():
         f'<path d="M30 52 L45 66 L72 38" fill="none" stroke="#fff" stroke-width="7" '
         f'stroke-linecap="round" stroke-linejoin="round"/></svg>'
         f'<div class="rs-h1" style="font-size:2rem;margin:6px 0">Choices saved.</div>'
-        f'<p class="rs-sub" style="margin:0 auto">Thank you. Please return to the interview.</p></div>',
+        f'<p class="rs-sub" style="margin:0 auto">Your flags and reasons have been sent to the researcher.</p></div>',
         unsafe_allow_html=True)
 
 
 def footer():
     st.markdown(f'<div class="rs-foot">{BRAND} · research prototype for an MSc dissertation · '
-                f'no personal data collected</div>', unsafe_allow_html=True)
+                f'no names or contact details collected</div>', unsafe_allow_html=True)
 
 
 # ------------------------------------------------------------------ charts

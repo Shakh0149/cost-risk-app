@@ -10,3 +10,7 @@ primaryColor = "#7c5cff"
 backgroundColor = "#060a18"
 secondaryBackgroundColor = "#17203f"
 textColor = "#eef1ff"
+
+# No usage statistics are sent to Streamlit (research ethics: no analytics or tracking).
+[browser]
+gatherUsageStats = false

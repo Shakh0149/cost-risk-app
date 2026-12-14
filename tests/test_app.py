@@ -10,11 +10,51 @@ CONTRACTS, INSIGHTS = "📋\nContracts", "📊\nInsights"
 def _start(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DECISIONS_LOG_CSV", str(tmp_path / "d.csv"))
     at = AppTest.from_file("../app.py", default_timeout=60).run()
+    _give_consent(at)
     at.text_input[0].input("p99").run()
-    at.checkbox[0].check().run()
     at.button[0].click().run()
     assert not at.exception
     return at
+
+
+def _button(at, label):
+    return [b for b in at.button if b.label == label][0]
+
+
+def _give_consent(at):
+    at.checkbox(key="consent_1").check().run()
+    at.checkbox(key="consent_2").check().run()
+    _button(at, LAUNCH).click().run()
+
+
+LAUNCH = "I Consent — Launch Prototype"
+
+
+def test_consent_screen_gates_the_prototype():
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
+    assert not at.exception
+    # Both boxes start unticked and the prototype is not reachable yet.
+    assert not at.checkbox(key="consent_1").value and not at.checkbox(key="consent_2").value
+    assert _button(at, LAUNCH).disabled
+    assert not at.text_input  # no participant ID box, no task
+    at.checkbox(key="consent_1").check().run()
+    assert _button(at, LAUNCH).disabled  # one box is not enough
+    at.checkbox(key="consent_2").check().run()
+    assert not _button(at, LAUNCH).disabled
+    _button(at, LAUNCH).click().run()
+    assert any(t.label.startswith("Participant ID") for t in at.text_input)
+
+
+def test_decline_and_exit_records_nothing(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "DECISIONS_LOG_CSV", str(tmp_path / "d.csv"))
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
+    _button(at, "Decline and Exit").click().run()
+    assert not at.exception
+    assert any("Nothing has been recorded" in m.value for m in at.markdown)
+    assert not at.text_input
+    _button(at, "Return to the welcome screen").click().run()
+    assert _button(at, LAUNCH).disabled  # back to the consent screen, boxes cleared
+    assert not (tmp_path / "d.csv").exists()
 
 
 def test_participant_can_complete_task(monkeypatch, tmp_path):
@@ -46,6 +86,21 @@ def test_participant_can_complete_task(monkeypatch, tmp_path):
     assert len(r["flagged_labels"].split(";")) == config.REVIEW_BUDGET
     assert r["thresholds_tried"] == "0.40;0.30;0.50" and r["threshold_at_submit"] == 0.5
     assert r["reason_1"] == "High ground risk at outline design"
+    # Debrief, then "end session" clears every temporary input and returns to consent.
+    assert any("Thank you for taking part" in m.value for m in at.markdown)
+    _button(at, "End session and clear my inputs").click().run()
+    assert not at.exception
+    assert "pid" not in at.session_state and "flags" not in at.session_state
+    assert _button(at, LAUNCH).disabled
+
+
+def test_participant_can_stop_early(monkeypatch, tmp_path):
+    at = _start(tmp_path, monkeypatch)
+    at.radio(key="nav").set_value("👤\nProfile").run()
+    _button(at, "End session without submitting").click().run()
+    assert not at.exception
+    assert any("Nothing from this session was submitted" in m.value for m in at.markdown)
+    assert not (tmp_path / "d.csv").exists()
 
 
 def test_submit_needs_reasons(monkeypatch, tmp_path):
