@@ -109,7 +109,7 @@ scrolling. Participants open a link; there is nothing to install, which keeps th
 busy professionals (TAM: perceived ease of use). It is not a native iOS/Android app: that would
 need app-store or test-build distribution for 30 people and would not change what is being tested.
 
-1. **Start:** participant ID (no names) and a consent tick box.
+1. **Start:** a one-page ethics and consent screen (two consent tick boxes, nothing saved), then the participant ID (no names).
 2. **Threshold slider:** for the chosen threshold, a small table recalculates the overruns caught,
    missed and false alerts on all 136 historical test contracts, for both approaches. This lets
    participants see the trade-off (TAM: perceived usefulness).

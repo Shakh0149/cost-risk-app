@@ -55,8 +55,17 @@ road improvement projects in England: random forest versus a historical benchmar
 
 ## On phones
 
-Participants see **Roadsight**, laid out like a phone app: a splash screen, a sign-in screen
-(participant ID and consent), then four tabs in a bottom bar: **Home** (progress and the three
+Participants first see a **research ethics and consent screen** (`consent.py`): the university
+logo, a short welcome, a privacy and professional disclaimer, expandable copies of the
+Participant Information Sheet and Consent Form (with PDF downloads, from `assets/ethics/`), two
+consent tick boxes and **I Consent — Launch Prototype** / **Decline and Exit**. The prototype
+cannot be reached until both boxes are ticked. Nothing on that screen is saved. After Submit,
+a debrief screen thanks them and offers **End session and clear my inputs**; the Profile tab
+also lets them stop early without submitting. If the ethics documents change, replace both the
+PDF and the matching `.md` file in `assets/ethics/`.
+
+Then they see **Roadsight**, laid out like a phone app: a splash screen, a sign-in screen
+(participant ID), then four tabs in a bottom bar: **Home** (progress and the three
 steps), **Contracts** (the 10 cards with risk gauges and the flag tick boxes), **Insights** (the
 alert threshold and what each engine would have caught) and **Profile** (their ID and the study
 information). "Roadsight" is a working name you can change in `ui.py` (`BRAND`).
